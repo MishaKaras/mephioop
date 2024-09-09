@@ -13,26 +13,6 @@ namespace Prog {
     size_t all_len(const int *, size_t , const char *);
     void add_offset(char *, size_t& );
 
-    int get_int(int min = std::numeric_limits<int>::lowest(), int max = std::numeric_limits<int>::max()) {
-        int num;
-        while (true) {
-            std::cin >> num;
-            if(std::cin.eof()) // обнаружен конец файла
-                throw std::runtime_error("EOF");
-            else if(std::cin.bad()) // обнаружена невосстановимая ошибка входного потока
-                throw std::runtime_error(std::string("Failed to read number: ") + strerror(errno));
-            // прочие ошибки (неправильный формат ввода) либо число не входит в заданный диапазон
-            else if(std::cin.fail() || num < min || num > max) {
-                std::cin.clear(); // очищаем флаги состояния потока
-                // игнорируем все символы до конца строки
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                std::cout << "You are wrong; repeat please!" << std::endl;
-            }
-            else
-                break;
-        }
-        return num;
-    }
 
     size_t len_of_num(int elem) {
         size_t ln = 0;
@@ -50,7 +30,7 @@ namespace Prog {
         return res;
     }
 
-    void add_offset(char *str, size_t& ptr) {
+    void add_offset(char *str, size_t& ptr) {    // Makes offset in yaml format before integer
         str[ptr] = '\n';
         ptr++;
         str[ptr] = '\t';
