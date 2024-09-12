@@ -4,7 +4,11 @@
 #include <limits>
 namespace Prog {
     
-    char *array_to_yaml(const int *, size_t , const char *, size_t &);
-    std::string array_to_yaml(const int *, size_t , const char *);
+    const char *array_to_yaml(const int *, const size_t , const char *, size_t &);
+    std::string array_to_yaml(const int *, const size_t , const std::string);
+    const char *array_to_yaml(const int *, const size_t , const char *);
+
+    int *yaml_to_array(const std::string , size_t& , std::string &);
+    int *yaml_to_array(const char *, size_t& , const char **);
 }
 #endif

@@ -41,7 +41,7 @@ namespace Prog {
         ptr++;
     }
 
-    char *array_to_yaml(const int *arr, size_t arr_len, const char *name, size_t &str_len) {
+    const char *array_to_yaml(const int *arr, const size_t arr_len, const char *name, size_t &str_len) {
         char *res = new char[all_len(arr, arr_len, name)];     // Memory allocating
         strcpy(res, name);
         res[strlen(name)] = ':';     // Name of the array added
@@ -61,7 +61,7 @@ namespace Prog {
         return res;
     }
 
-    std::string array_to_yaml(const int *arr, size_t arr_len, const char *name) {
+    std::string array_to_yaml(const int *arr, const size_t arr_len, const std::string name) {
         
         std::ostringstream oss;
         oss << name << ":";
@@ -71,8 +71,77 @@ namespace Prog {
         return str;
     }
 
-    int *yaml_to_array(const char *str, const size_t str_len) {
-        
+    const char *array_to_yaml(const int *arr, const size_t arr_len, const char *name) {
+        return array_to_yaml(arr, arr_len, std::string(name)).c_str();
+    }
+
+    std::string trim(const std::string& str) {
+        auto first = str.find_first_not_of(" \t");
+        auto last = str.find_last_not_of(" \t");
+        if (first == str.npos)
+        return "";
+        return str.substr(first, last - first + 1);
+    }
+
+    int *yaml_to_array(const std::string yaml_str, size_t& arr_size, std::string &arr_name) {
+        std::istringstream iss(yaml_str);
+        std::string line;
+        getline(iss, line);
+        size_t name_end, num_pref, num_end;
+        name_end = line.find(":");          // Находим имя массива
+        if (name_end == std::string::npos || name_end != line.length() - 1)
+            throw std::invalid_argument("Incorrect yaml-format input!");
+        arr_name = line.substr(0, name_end);
+        int *arr = new int[1] {};
+        arr_size = 0;
+        while (getline(iss, line)) {
+            num_pref = line.find("- ");
+            if (num_pref != 1)
+            {
+                delete[] arr;
+                throw std::invalid_argument("Incorrect yaml-format input!");
+            }
+            std::string num_substr = trim(line.substr(num_pref + 2));
+            try
+            {
+                int num = std::stoi(num_substr, &num_end);
+                if (num_end != num_substr.length())
+                {
+                    delete[] arr;
+                    throw std::invalid_argument("Incorrect yaml-format input!");
+                }
+                if (arr_size != 0) {
+                    int *re_arr = new int[arr_size+1] {};
+                    std::copy(arr, arr + arr_size, re_arr);
+                    delete[] arr;
+                    arr = re_arr;
+                }
+                arr[arr_size++] = num;
+            }
+            catch(const std::invalid_argument& ia)
+            {
+                delete[] arr;
+                throw std::invalid_argument("Incorrect yaml-format input!");
+            }
+            catch(const std::out_of_range& our)
+            {
+                delete[] arr;
+                throw std::out_of_range("Not an integer num!");
+            }
+            catch(...)
+            {
+                delete[] arr;
+                throw;
+            }
+        }
+        return arr;
     }
     
+    int *yaml_to_array(const char *yaml_str, size_t& arr_size, const char **arr_name)
+    {
+        std::string arr_name_str;
+        int *res = yaml_to_array(std::string(yaml_str), arr_size, arr_name_str);
+        *arr_name = arr_name_str.c_str();
+        return res;
+    }
 }
