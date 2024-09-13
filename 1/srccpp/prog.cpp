@@ -137,11 +137,11 @@ namespace Prog {
         return arr;
     }
     
-    int *yaml_to_array(const char *yaml_str, size_t& arr_size, const char **arr_name)
-    {
-        std::string arr_name_str;
-        int *res = yaml_to_array(std::string(yaml_str), arr_size, arr_name_str);
-        *arr_name = arr_name_str.c_str();
-        return res;
+    int *yaml_to_array(const char *yaml_str, size_t& arr_size, std::string &arr_name) {
+        return yaml_to_array(std::string(yaml_str), arr_size, arr_name);
+    }
+
+    int *yaml_to_array(const char *yaml_str, const size_t str_len, size_t& arr_size, std::string &arr_name) {
+        return yaml_to_array(std::string(yaml_str, str_len), arr_size, arr_name);
     }
 }

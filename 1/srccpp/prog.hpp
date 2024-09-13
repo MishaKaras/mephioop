@@ -9,6 +9,7 @@ namespace Prog {
     const char *array_to_yaml(const int *, const size_t , const char *);
 
     int *yaml_to_array(const std::string , size_t& , std::string &);
-    int *yaml_to_array(const char *, size_t& , const char **);
+    int *yaml_to_array(const char *, size_t& , std::string &);
+    int *yaml_to_array(const char *, const size_t, size_t&, std::string &);
 }
 #endif

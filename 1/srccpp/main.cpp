@@ -1,4 +1,5 @@
 #include <iostream>
+#include <functional>
 
 #include "prog.hpp"
 #include "dialog.hpp"
@@ -11,7 +12,9 @@ int main(int argc, char const *argv[])
 {
     try
     {
-        /* code */
+        std::function<void()> dialog_funcs[] = {nullptr, D_arr_to_yaml, D_yaml_to_arr};
+        int type = dialog();
+
     }
     catch(const std::exception& e)
     {
@@ -31,7 +34,7 @@ int dialog() {
     for (int i = 0; i < 3; ++i)
         std::cout << msgs[i] << std::endl;
     std::cout << "----------------\n" << std::endl;
-    std::cout << "Введите значение: ";
+    std::cout << "Input number: ";
     int res = get_int(0, 2);
     
     return res;

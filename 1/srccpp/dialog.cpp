@@ -56,12 +56,12 @@ namespace Dialog {
         return res;
     }
 
-    int D_arr_to_yaml() {
+    void D_arr_to_yaml() {
         int *arr;
         std::string name;
         std::cout << "Enter the array name: ";
         std::getline(std::cin, name);
-        if(std::cin.eof()) {// обнаружен конец файла
+        if(std::cin.eof()) // обнаружен конец файла
             throw std::runtime_error("EOF");
         try
         {
@@ -79,8 +79,8 @@ namespace Dialog {
                 {
                     std::string res_1 = array_to_yaml(arr, size, name);
                     std::cout << res_1 << std::endl;
-                }
                     break;
+                }
                 case 2:
                     const char *res_2 = array_to_yaml(arr, size, name.c_str());
                     std::cout << res_2 << std::endl;
@@ -100,6 +100,40 @@ namespace Dialog {
             throw;
         }
         delete[] arr;
-        return 0;
+    }
+
+    void output_arr(const int *arr, const size_t size, const std::string name) {
+        std::cout << "Name of input array: " << name << std::endl;
+        std::cout << "Content of array: ";
+        for (int i = 0; i < size; ++i)
+            std::cout << arr[i] << " ";
+        std::cout << std::endl; 
+    }
+
+    void D_yaml_to_arr() {
+        std::cout << "Enter the string in yaml-format: " << std::endl;
+        std::string yaml_string = get_str();
+        std::string arr_name;
+        size_t res_arr_size;
+        int type = overload_type();
+        int *arr;
+        switch (type)
+        {
+        case 1:
+            arr = yaml_to_array(yaml_string, res_arr_size, arr_name);
+            break;
+        
+        case 2:
+            arr = yaml_to_array(yaml_string.c_str(), res_arr_size, arr_name);
+            break;
+
+        case 3:
+            char *yaml_arr = new char[yaml_string.length()];
+            memcpy(yaml_arr, yaml_string.c_str(), yaml_string.length());
+            arr = yaml_to_array(yaml_arr, yaml_string.length(), res_arr_size, arr_name);
+            break;
+        }
+        output_arr(arr, res_arr_size, arr_name);
+        delete[] arr;
     }
 }
