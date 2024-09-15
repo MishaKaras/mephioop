@@ -25,7 +25,7 @@ namespace Prog {
 
     size_t all_len(const int *arr, size_t arr_len, const char *name) {
         size_t res = strlen(name) + 1;
-        for (int i = 0; i < arr_len; ++i)
+        for (size_t i = 0; i < arr_len; ++i)
             res += 4 + len_of_num(arr[i]);
         return res;
     }
@@ -46,7 +46,7 @@ namespace Prog {
         strcpy(res, name);
         res[strlen(name)] = ':';     // Name of the array added
         str_len = strlen(name)+1;
-        for (int i = 0; i < arr_len; ++i) {
+        for (size_t i = 0; i < arr_len; ++i) {
             add_offset(res, str_len);
             int elem = arr[i];
             int deg = pow(10, len_of_num(elem) - 1);
@@ -65,14 +65,17 @@ namespace Prog {
         
         std::ostringstream oss;
         oss << name << ":";
-        for (int i = 0; i < arr_len; ++i)
+        for (size_t i = 0; i < arr_len; ++i)
             oss << "\n\t- " << arr[i];
         std::string str(oss.str());
         return str;
     }
 
     const char *array_to_yaml(const int *arr, const size_t arr_len, const char *name) {
-        return array_to_yaml(arr, arr_len, std::string(name)).c_str();
+        std:: string res_str = array_to_yaml(arr, arr_len, std::string(name));
+        char *res = new char[res_str.length() + 1];
+        std::strcpy(res, res_str.c_str());
+        return res;
     }
 
     std::string trim(const std::string& str) {
@@ -118,19 +121,12 @@ namespace Prog {
                 }
                 arr[arr_size++] = num;
             }
-            catch(const std::invalid_argument& ia)
-            {
-                delete[] arr;
-                throw std::invalid_argument("Incorrect yaml-format input!");
-            }
             catch(const std::out_of_range& our)
             {
-                delete[] arr;
                 throw std::out_of_range("Not an integer num!");
             }
             catch(...)
             {
-                delete[] arr;
                 throw;
             }
         }

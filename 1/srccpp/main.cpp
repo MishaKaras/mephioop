@@ -8,13 +8,14 @@ using namespace Dialog;
 
 int dialog();
 
-int main(int argc, char const *argv[])
+int main()
 {
     try
     {
         std::function<void()> dialog_funcs[] = {nullptr, D_arr_to_yaml, D_yaml_to_arr};
-        int type = dialog();
-
+        int type;
+        while ((type = dialog()) > 0)
+            dialog_funcs[type]();
     }
     catch(const std::exception& e)
     {
@@ -26,7 +27,7 @@ int main(int argc, char const *argv[])
 }
 
 int dialog() {
-    char *msgs[] = {"0) Quit;", \
+    const std::string msgs[] = {"0) Quit;", \
     "1) Array to yaml;", \
     "2) Yaml to array."};
 

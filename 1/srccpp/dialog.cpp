@@ -21,10 +21,13 @@ namespace Dialog {
                 std::cin.clear(); // очищаем флаги состояния потока
                 // игнорируем все символы до конца строки
                 std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                std::cout << "You are wrong; repeat please!" << std::endl;
+                std::cout << "You are wrong; repeat please: ";
             }
             else
+            {
+                std::cin.ignore();
                 break;
+            }
         }
         return num;
     }
@@ -45,14 +48,14 @@ namespace Dialog {
     int overload_type() {
         int res;
         std::cout << ">>>>>>>>>>>>>>\n";
-        char *msgs[] = {"1) std::string;", \
+        const std::string msgs[] = {"1) std::string;", \
         "2) char* null-terminated;", \
         "3) char* + size_t."};
         for (int i = 0; i < 3; ++i)
             std::cout << msgs[i] << std::endl;
         std::cout << ">>>>>>>>>>>>>>\n" << std::endl;
-        std::cout << "Enter the overload type: " << std::endl;
-        int res = get_int(1, 3);
+        std::cout << "Enter the overload type: ";
+        res = get_int(1, 3);
         return res;
     }
 
@@ -82,16 +85,21 @@ namespace Dialog {
                     break;
                 }
                 case 2:
+                {
                     const char *res_2 = array_to_yaml(arr, size, name.c_str());
                     std::cout << res_2 << std::endl;
                     delete[] res_2;
                     break;
+                }
                 case 3:
+                {
                     const char *res_3 = array_to_yaml(arr, size, name.c_str(), res_len);
-                    for (int i = 0; i < res_len; ++i)
+                    for (size_t i = 0; i < res_len; ++i)
                         std::cout << res_3[i];
+                    std::cout << std::endl;
                     delete[] res_3;
                     break;
+                }
             }
         }
         catch(...)
@@ -105,35 +113,48 @@ namespace Dialog {
     void output_arr(const int *arr, const size_t size, const std::string name) {
         std::cout << "Name of input array: " << name << std::endl;
         std::cout << "Content of array: ";
-        for (int i = 0; i < size; ++i)
+        for (size_t i = 0; i < size; ++i)
             std::cout << arr[i] << " ";
         std::cout << std::endl; 
     }
 
     void D_yaml_to_arr() {
-        std::cout << "Enter the string in yaml-format: " << std::endl;
-        std::string yaml_string = get_str();
-        std::string arr_name;
-        size_t res_arr_size;
-        int type = overload_type();
-        int *arr;
-        switch (type)
-        {
-        case 1:
-            arr = yaml_to_array(yaml_string, res_arr_size, arr_name);
-            break;
-        
-        case 2:
-            arr = yaml_to_array(yaml_string.c_str(), res_arr_size, arr_name);
-            break;
+        char *yaml_arr = nullptr;
+        try {
+            std::cout << "Enter the string in yaml-format: " << std::endl;
+            std::string yaml_string = get_str();
+            std::string arr_name;
+            size_t res_arr_size;
+            int type = overload_type();
+            int *arr;
+            switch (type)
+            {
+            case 1:
+                arr = yaml_to_array(yaml_string, res_arr_size, arr_name);
+                break;
+            
+            case 2:
+                arr = yaml_to_array(yaml_string.c_str(), res_arr_size, arr_name);
+                break;
 
-        case 3:
-            char *yaml_arr = new char[yaml_string.length()];
-            memcpy(yaml_arr, yaml_string.c_str(), yaml_string.length());
-            arr = yaml_to_array(yaml_arr, yaml_string.length(), res_arr_size, arr_name);
-            break;
+            case 3:
+                yaml_arr = new char[yaml_string.length()];
+                memcpy(yaml_arr, yaml_string.c_str(), yaml_string.length());
+                arr = yaml_to_array(yaml_arr, yaml_string.length(), res_arr_size, arr_name);
+                delete[] yaml_arr;
+                break;
+            }
+            output_arr(arr, res_arr_size, arr_name);
+            delete[] arr;
         }
-        output_arr(arr, res_arr_size, arr_name);
-        delete[] arr;
+        catch (const std::runtime_error& re) {
+            throw;
+        }
+        catch (const std::exception& e) {
+            std::cerr << e.what() << std::endl;
+            if (yaml_arr != nullptr)
+                delete[] yaml_arr;
+            D_yaml_to_arr();
+        }
     }
 }
