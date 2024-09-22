@@ -4,6 +4,7 @@
 #include <sstream>
 #include <cstring>
 #include <cmath>
+#include <algorithm>
 #include "prog.hpp"
 
 
@@ -43,7 +44,7 @@ namespace Prog {
 
     const char *array_to_yaml(const int *arr, const size_t arr_len, const char *name, size_t &str_len) {
         char *res = new char[all_len(arr, arr_len, name)];     // Memory allocating
-        strcpy(res, name);
+        std::copy(name, name + strlen(name), res);
         res[strlen(name)] = ':';     // Name of the array added
         str_len = strlen(name)+1;
         for (size_t i = 0; i < arr_len; ++i) {
@@ -72,9 +73,10 @@ namespace Prog {
     }
 
     const char *array_to_yaml(const int *arr, const size_t arr_len, const char *name) {
-        std:: string res_str = array_to_yaml(arr, arr_len, std::string(name));
+        std::string res_str = array_to_yaml(arr, arr_len, std::string(name));
         char *res = new char[res_str.length() + 1];
-        std::strcpy(res, res_str.c_str());
+        //std::strcpy(res, res_str.c_str());
+        std::copy(res_str.begin(), res_str.end(), res);
         return res;
     }
 

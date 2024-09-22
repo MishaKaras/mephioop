@@ -25,8 +25,14 @@ namespace Dialog {
             }
             else
             {
-                std::cin.ignore();
-                break;
+                if (std::cin.peek() == '\n' || std::cin.peek() == ' ') {
+                    std::cin.ignore();                
+                    break;
+                }
+                else {
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    std::cout << "You are wrong; repeat please: ";
+                }
             }
         }
         return num;
@@ -70,7 +76,7 @@ namespace Dialog {
         {
             std::cout << "Enter the number of integers: ";
             int size = get_int(1);
-            arr = new int[size];
+            arr = new int[size] {};
             std::cout << "Enter items of array (integers): ";
             for (int i = 0; i < size; ++i)
                 arr[i] = get_int();
