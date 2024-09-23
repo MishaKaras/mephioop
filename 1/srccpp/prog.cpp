@@ -10,18 +10,32 @@
 
 
 namespace Prog {
-    size_t len_of_num(int);
-    size_t all_len(const int *, size_t , const char *);
-    void add_offset(char *, size_t& );
+    /// @brief Возвращает длину целого числа.
+    /// @param num Целое число.
+    /// @return Длина числа.
+    size_t len_of_num(int num);
+    
+    /// @brief Функция для подсчета длины результирующей yaml-строки на основе массива целых чисел.
+    /// @param[in] array Массив целых чисел.
+    /// @param[in] array_len длина целых чисел.
+    /// @param[in] name Имя массива.
+    /// @return[in] Длина строки, являющейся представлением массива в yaml-формате.
+    size_t all_len(const int *array, size_t array_len, const char *name);
+    
+    /// @brief Добавляет отступ по yaml-формату в начале строки.
+    /// @param str Указатель на строку.
+    /// @param ptr Указатель на текущую позицию в строке.
+    void add_offset(char *str, size_t& ptr);
+
+    /// @brief Убирает отступы в начале и в конце строки.
+    /// @param str Строка, в которой надо удалить отступы.
+    /// @return Строка без отступов.
+    std::string trim(const std::string& str);
 
 
     size_t len_of_num(int elem) {
-        size_t ln = 0;
-        while (elem > 0) {
-            ++ln;
-            elem /= 10;
-        }
-        return ln;
+        size_t r = std::to_string(elem).length();
+        return r;
     }
 
     size_t all_len(const int *arr, size_t arr_len, const char *name) {
