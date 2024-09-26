@@ -82,6 +82,7 @@ namespace Prog {
         oss << name << ":";
         for (size_t i = 0; i < arr_len; ++i)
             oss << "\n\t- " << arr[i];
+        oss << '\0';
         std::string str(oss.str());
         return str;
     }
@@ -89,7 +90,6 @@ namespace Prog {
     const char *array_to_yaml(const int *arr, const size_t arr_len, const char *name) {
         std::string res_str = array_to_yaml(arr, arr_len, std::string(name));
         char *res = new char[res_str.length() + 1];
-        //std::strcpy(res, res_str.c_str());
         std::copy(res_str.begin(), res_str.end(), res);
         return res;
     }
@@ -98,7 +98,7 @@ namespace Prog {
         auto first = str.find_first_not_of(" \t");
         auto last = str.find_last_not_of(" \t");
         if (first == str.npos)
-        return "";
+            return "";
         return str.substr(first, last - first + 1);
     }
 
@@ -121,6 +121,11 @@ namespace Prog {
                 throw std::invalid_argument("Incorrect yaml-format input!");
             }
             std::string num_substr = trim(line.substr(num_pref + 2));
+            if (num_substr == "")
+            {
+                delete[] arr;
+                throw std::invalid_argument("Incorrect yaml-format input!");
+            }
             try
             {
                 int num = std::stoi(num_substr, &num_end);

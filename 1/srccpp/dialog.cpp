@@ -125,7 +125,6 @@ namespace Dialog {
     }
 
     void D_yaml_to_arr() {
-        char *yaml_arr = nullptr;
         try {
             std::cout << "Enter the string in yaml-format: " << std::endl;
             std::string yaml_string = get_str();
@@ -144,10 +143,7 @@ namespace Dialog {
                 break;
 
             case 3:
-                yaml_arr = new char[yaml_string.length()];
-                memcpy(yaml_arr, yaml_string.c_str(), yaml_string.length());
-                arr = yaml_to_array(yaml_arr, yaml_string.length(), res_arr_size, arr_name);
-                delete[] yaml_arr;
+                arr = yaml_to_array(yaml_string.data(), yaml_string.length(), res_arr_size, arr_name);
                 break;
             }
             output_arr(arr, res_arr_size, arr_name);
@@ -158,8 +154,6 @@ namespace Dialog {
         }
         catch (const std::exception& e) {
             std::cerr << e.what() << std::endl;
-            if (yaml_arr != nullptr)
-                delete[] yaml_arr;
             D_yaml_to_arr();
         }
     }
