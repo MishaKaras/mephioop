@@ -89,12 +89,18 @@ namespace Prog2 {
         }
     }
 
+    void change_category(const Container &from, Container &to) {
+        if (from.getCategory() == "bulk" && to.getCategory() == "liquid" || \
+            from.getCategory() == "bulk" && to.getCategory() == "gas" || \
+            from.getCategory() == "liquid" && to.getCategory() == "gas")
+            to.setCategory(from.getCategory());
+    }
+
     void operator >> (Container &from, Container &to) {
+        from.overload_compare(to);
         to.mass += from.mass;
         to.volume += from.volume;
-        to.category = from.category;
-        //from.name = "Unidentified";
-        from.category = "Empty";
+        change_category(from, to);
         from.mass = 0;
         from.volume = 0;
     }
@@ -139,10 +145,15 @@ namespace Prog2 {
     }
 
     void Container::addMass(const double mass) {
-        // if (this->volume < 0.000000001)
-        //      Хз, что делать
+        if (this->volume < 0.000000001)
+            throw std::runtime_error("The volume is 0.");
         double dens = this->density();
         this->mass += mass;
         this->volume += mass / dens;
+    }
+
+    void Container::addMass(const double mass, const double volume) {
+        this->mass += mass;
+        this->volume += volume;
     }
 }
