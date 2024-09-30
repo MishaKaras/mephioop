@@ -2,6 +2,9 @@
 #include <string>
 
 namespace Prog2 {
+
+    enum class Categories {Empty, Dangerous, Single, Bulk, Liquid, Gas};
+
     class Container {
         private:
             std::string name;
@@ -34,6 +37,6 @@ namespace Prog2 {
             double density() const;
             void addMass(const double mass);
             void addMass(const double mass, const double volume);
-            void Container::overload_compare(/*const Container &from, */const Container &to);
+            void Container::overload_compare(const Container &to);
     };
 }

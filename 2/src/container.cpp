@@ -7,10 +7,10 @@
 #include "container.hpp"
 #include "io.hpp"
 
+#define EPSILON 0.000000001
 namespace Prog2 {
+
     Container::Container() : name("Unidentified"), mass(0), volume(0), category("Empty") {}
-
-
 
     Container::Container(const std::string &name, const double mass, const double volume, const std::string &category) {
         if (name.empty())
@@ -26,7 +26,7 @@ namespace Prog2 {
     }
 
     Container::Container(const double mass, const double volume) {
-        if (mass < 0 || volume < 0 || mass * volume < 0.000000001 && mass + volume > 0.000000001)
+        if (mass < 0 || volume < 0 || mass * volume < EPSILON && mass + volume > EPSILON)
             throw std::invalid_argument("Incorrect mass or volume.");
         this->mass = mass;
         this->volume = volume;
@@ -55,16 +55,16 @@ namespace Prog2 {
         if (mass < 0)
             throw std::invalid_argument("Mass is less than 0.");
         this->mass = mass;
-        if (mass < 0.000000001)
-            this->volume = 0;
+        // if (mass < EPSILON)
+        //     this->volume = 0;
     }
 
     void Container::setVolume(const double volume) {
         if (volume < 0)
             throw std::invalid_argument("Volume is less than 0.");
         this->volume = volume;
-        if (volume < 0.000000001)
-            this->mass = 0;
+        // if (volume < EPSILON)
+        //     this->mass = 0;
     }
 
     std::ostream &Container::output(std::ostream &os) const{
@@ -75,7 +75,7 @@ namespace Prog2 {
         return os;
     }
 
-    void Container::overload_compare(/*const Container &from, */const Container &to) {
+    void Container::overload_compare(const Container &to) {
         if (this->category == "Dangerous" || to.category == "Dangerous")
             throw std::invalid_argument("Its forbidden to overload dangerous cargos.");
         if (to.category != "Empty") {
@@ -126,12 +126,12 @@ namespace Prog2 {
     }
 
     void Container::overload(Container &to, const double overload_mass) {
-        this->overload_compare(to);
-        if (overload_mass - this->mass > 0.000000001)
+        if (overload_mass - this->mass > EPSILON)
             throw std::invalid_argument("Impossible to overload this mass.");
-        else if (abs(overload_mass - this->mass) < 0.000000001)
+        else if (abs(overload_mass - this->mass) < EPSILON)
             *this >> to;
         else {
+            this->overload_compare(to);
             to.mass += overload_mass;
             this->mass -= overload_mass;
             // Хз, что делать с объемом
@@ -139,13 +139,13 @@ namespace Prog2 {
     }
 
     double Container::density() const {
-        if (this->volume < 0.000000001)
+        if (this->volume < EPSILON)
             throw std::runtime_error("The volume is 0.");
         return this->mass / this->volume;
     }
 
     void Container::addMass(const double mass) {
-        if (this->volume < 0.000000001)
+        if (this->volume < EPSILON)
             throw std::runtime_error("The volume is 0.");
         double dens = this->density();
         this->mass += mass;
