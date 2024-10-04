@@ -2,6 +2,8 @@
 
 #include <catch2/catch.hpp>
 #include "../src/container.hpp"
+#include <sstream>
+#include <string>
 
 using namespace Prog2;
 
@@ -73,6 +75,101 @@ TEST_CASE("ContainerMethods", "Setters") {
             REQUIRE(cto.getVolume() == 9.5);
             REQUIRE(cto.getMass() == 8);
             REQUIRE(cto.getCategory() == Categories::Liquid);
+        }
+
+        SECTION("Output") {
+            std::stringstream os;
+            Container c("c1", 3.5, 5.1, Categories::Liquid);
+            c.output(os);
+            std::ostringstream oss;
+            oss << os.rdbuf();
+            REQUIRE(oss.str() == "Name: c1\nMass: 3.5\nVolume: 5.1\nCategory: Liquid\n");
+            os.clear();
+            oss.clear();
+
+            c.setCategory(Categories::Bulk);
+            c.output(os);
+            std::ostringstream oss;
+            oss << os.rdbuf();
+            REQUIRE(oss.str() == "Name: c1\nMass: 3.5\nVolume: 5.1\nCategory: Bulk\n");
+            os.clear();
+            oss.clear();
+
+            c.setCategory(Categories::Dangerous);
+            c.output(os);
+            std::ostringstream oss;
+            oss << os.rdbuf();
+            REQUIRE(oss.str() == "Name: c1\nMass: 3.5\nVolume: 5.1\nCategory: Dangerous\n");
+            os.clear();
+            oss.clear();
+
+            c.setCategory(Categories::Single);
+            c.output(os);
+            std::ostringstream oss;
+            oss << os.rdbuf();
+            REQUIRE(oss.str() == "Name: c1\nMass: 3.5\nVolume: 5.1\nCategory: Single\n");
+            os.clear();
+            oss.clear();
+
+            c.setCategory(Categories::Empty);
+            c.output(os);
+            std::ostringstream oss;
+            oss << os.rdbuf();
+            REQUIRE(oss.str() == "Name: c1\nMass: 0\nVolume: 0\nCategory: Empty\n");
+            os.clear();
+            oss.clear();
+
+            Container c2("c2", 4.1, 6.2, Categories::Gas);
+            os << c2;
+            oss << os.rdbuf();
+            REQUIRE(oss.str() == "Name: c2\nMass: 4.1\nVolume: 6.2\nCategory: Gas\n");
+        }
+        SECTION("Input") {
+            std::string str_c = "abc\n\
+            0\n\
+            0\n\
+            Empty";
+            std::istringstream iss(str_c);
+            Container c;
+            iss >> c;
+            REQUIRE(c.getName() == "abc");
+            REQUIRE(c.getMass() == 0);
+            REQUIRE(c.getVolume() == 0);
+            REQUIRE(c.getCategory() == Categories::Empty);
+            iss.clear();
+
+            str_c = "abc\n\
+            1\n\
+            2\n\
+            Liquid";
+            std::istringstream iss(str_c);
+            Container c;
+            iss >> c;
+            REQUIRE(c.getName() == "abc");
+            REQUIRE(c.getMass() == 1);
+            REQUIRE(c.getVolume() == 2);
+            REQUIRE(c.getCategory() == Categories::Liquid);
+            iss.clear();
+
+            str_c = "abc\n\
+            1\n\
+            2\n\
+            Fijosisgsdgsdg";
+            std::istringstream iss(str_c);
+            Container c;
+            REQUIRE_THROWS(iss >> c);
+            iss.clear();
+        }
+        SECTION("AddMass") {
+            Container c("c1", 1, 1, Categories::Liquid);
+            c.addMass(3);
+            REQUIRE(c.getMass() == 4);
+            REQUIRE(c.getVolume() == 4);
+            c.setVolume(0);
+            REQUIRE_THROWS(c.addMass(1));
+            c.addMass(2, 2);
+            REQUIRE(c.getMass() == 6);
+            REQUIRE(c.getVolume() == 2);
         }
     }
 }

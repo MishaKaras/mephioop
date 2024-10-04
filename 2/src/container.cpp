@@ -97,9 +97,9 @@ namespace Prog2 {
     }
 
     std::ostream &Container::output(std::ostream &os) const{
-        os << this->name << std::endl;
-        os << this->mass << std::endl;
-        os << this->volume << std::endl;
+        os << "Name: " << this->name << std::endl;
+        os << "Mass: " << this->mass << std::endl;
+        os << "Volume: " << this->volume << std::endl << "Category: ";
         print_category(os, this->category);
         return os;
     }
