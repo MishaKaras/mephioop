@@ -8,5 +8,6 @@ namespace Prog2 {
     int getint(std::istream& in, int min = std::numeric_limits<int>::lowest(), int max = std::numeric_limits<int>::max());
     double getdouble(std::istream& in);
     std::string readline(std::istream& in);
+    std::string trim(const std::string& str);
 }
 #endif

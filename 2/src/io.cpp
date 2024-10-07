@@ -48,4 +48,13 @@ namespace Prog2 {
         }
         return res;
     }
+
+    std::string trim(const std::string& str) {
+        auto first = str.find_first_not_of(" \t");
+        auto last = str.find_last_not_of(" \t");
+        if (first == str.npos)
+            return "";
+        return str.substr(first, last - first + 1);
+    }
+
 }

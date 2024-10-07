@@ -66,15 +66,32 @@ TEST_CASE("ContainerMethods", "Setters") {
 
     SECTION("Methods") {
         SECTION("Overload") {
-            Container c1("a", 5, 1.5, Categories::Liquid);
+            Container c11("a", 6, 1.5, Categories::Liquid);
+            Container cto1("a", 3, 8, Categories::Gas);
+            REQUIRE_THROWS(c11.overload(cto1, 10));
+            c11.overload(cto1, 6); // Moving to the >> overload
+            REQUIRE(c11.getMass() == 0);
+            REQUIRE(c11.getVolume() == 0);
+            REQUIRE(cto1.getVolume() == 9.5);
+            REQUIRE(cto1.getMass() == 9);
+            REQUIRE(cto1.getCategory() == Categories::Liquid);
+
+            Container c1("a", 6, 1.5, Categories::Liquid);
             Container cto("a", 3, 8, Categories::Gas);
-            REQUIRE_THROWS(c1.overload(cto, 10));
-            c1.overload(cto, 5); // Moving to the >> overload
-            REQUIRE(c1.getMass() == 0);
-            REQUIRE(c1.getVolume() == 0);
-            REQUIRE(cto.getVolume() == 9.5);
-            REQUIRE(cto.getMass() == 8);
+            c1.overload(cto, 2);
+            REQUIRE(c1.getMass() == 4);
+            REQUIRE(c1.getVolume() == 1);
+            REQUIRE(cto.getVolume() == 8.5);
+            REQUIRE(cto.getMass() == 5);
             REQUIRE(cto.getCategory() == Categories::Liquid);
+
+            c1.setCategory(Categories::Dangerous);
+            REQUIRE_THROWS(c1.overload(cto, 2));
+            c1.setCategory(Categories::Single);
+            REQUIRE_THROWS(c1.overload(cto, 2));
+            c1.setCategory(Categories::Bulk);
+            cto.setName("b");
+            REQUIRE_THROWS(c1.overload(cto, 2));
         }
 
         SECTION("Output") {
@@ -84,40 +101,36 @@ TEST_CASE("ContainerMethods", "Setters") {
             std::ostringstream oss;
             oss << os.rdbuf();
             REQUIRE(oss.str() == "Name: c1\nMass: 3.5\nVolume: 5.1\nCategory: Liquid\n");
-            os.clear();
-            oss.clear();
+            os.str("");
+            oss.str("");
 
             c.setCategory(Categories::Bulk);
             c.output(os);
-            std::ostringstream oss;
             oss << os.rdbuf();
             REQUIRE(oss.str() == "Name: c1\nMass: 3.5\nVolume: 5.1\nCategory: Bulk\n");
-            os.clear();
-            oss.clear();
+            os.str("");
+            oss.str("");
 
             c.setCategory(Categories::Dangerous);
             c.output(os);
-            std::ostringstream oss;
             oss << os.rdbuf();
             REQUIRE(oss.str() == "Name: c1\nMass: 3.5\nVolume: 5.1\nCategory: Dangerous\n");
-            os.clear();
-            oss.clear();
+            os.str("");
+            oss.str("");
 
             c.setCategory(Categories::Single);
             c.output(os);
-            std::ostringstream oss;
             oss << os.rdbuf();
             REQUIRE(oss.str() == "Name: c1\nMass: 3.5\nVolume: 5.1\nCategory: Single\n");
-            os.clear();
-            oss.clear();
+            os.str("");
+            oss.str("");
 
             c.setCategory(Categories::Empty);
             c.output(os);
-            std::ostringstream oss;
             oss << os.rdbuf();
             REQUIRE(oss.str() == "Name: c1\nMass: 0\nVolume: 0\nCategory: Empty\n");
-            os.clear();
-            oss.clear();
+            os.str("");
+            oss.str("");
 
             Container c2("c2", 4.1, 6.2, Categories::Gas);
             os << c2;
@@ -125,10 +138,7 @@ TEST_CASE("ContainerMethods", "Setters") {
             REQUIRE(oss.str() == "Name: c2\nMass: 4.1\nVolume: 6.2\nCategory: Gas\n");
         }
         SECTION("Input") {
-            std::string str_c = "abc\n\
-            0\n\
-            0\n\
-            Empty";
+            std::string str_c = "abc\n0\n0\nEmpty\n";
             std::istringstream iss(str_c);
             Container c;
             iss >> c;
@@ -136,29 +146,21 @@ TEST_CASE("ContainerMethods", "Setters") {
             REQUIRE(c.getMass() == 0);
             REQUIRE(c.getVolume() == 0);
             REQUIRE(c.getCategory() == Categories::Empty);
-            iss.clear();
+            iss.str("");
 
-            str_c = "abc\n\
-            1\n\
-            2\n\
-            Liquid";
-            std::istringstream iss(str_c);
-            Container c;
-            iss >> c;
+            str_c = "abc\n1\n2\nLiquid\n";
+            std::istringstream iss_2(str_c);
+            iss_2 >> c;
             REQUIRE(c.getName() == "abc");
             REQUIRE(c.getMass() == 1);
             REQUIRE(c.getVolume() == 2);
             REQUIRE(c.getCategory() == Categories::Liquid);
-            iss.clear();
+            iss_2.str("");
 
-            str_c = "abc\n\
-            1\n\
-            2\n\
-            Fijosisgsdgsdg";
-            std::istringstream iss(str_c);
-            Container c;
-            REQUIRE_THROWS(iss >> c);
-            iss.clear();
+            str_c = "abc\n1\n2\nFijosisgsdgsdg\n";
+            std::istringstream iss_3(str_c);
+            REQUIRE_THROWS(iss_3 >> c);
+            iss_3.str("");
         }
         SECTION("AddMass") {
             Container c("c1", 1, 1, Categories::Liquid);
@@ -170,6 +172,8 @@ TEST_CASE("ContainerMethods", "Setters") {
             c.addMass(2, 2);
             REQUIRE(c.getMass() == 6);
             REQUIRE(c.getVolume() == 2);
+            c.setVolume(0);
+            REQUIRE_THROWS(c.addMass(3));
         }
     }
 }

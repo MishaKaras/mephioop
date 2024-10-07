@@ -38,6 +38,6 @@ namespace Prog2 {
             double density() const;
             void addMass(const double mass);
             void addMass(const double mass, const double volume);
-            void overload_compare(const Container &to);
+            //void overload_compare(const Container &to);
     };
 }

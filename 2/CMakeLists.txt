@@ -15,3 +15,5 @@ add_link_options(--coverage)
 add_library(container src/container.cpp src/container.hpp src/io.cpp src/io.hpp)
 
 link_libraries(container)
+
+add_executable(tests_container tests/tests.cpp)

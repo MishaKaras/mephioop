@@ -13,7 +13,7 @@ namespace Prog2 {
     Container::Container(const std::string &name, const double mass, const double volume, const Categories category) {
         if (name.empty())
             throw std::invalid_argument("Empty name.");
-        if (mass < 0 || volume < 0 || mass * volume < EPSILON && mass + volume > EPSILON)
+        if ( mass < 0 || volume < 0 || (mass * volume < EPSILON && mass + volume > EPSILON) )
             throw std::invalid_argument("Incorrect mass or volume.");
         this->name = name;
         this->category = category;
@@ -22,7 +22,7 @@ namespace Prog2 {
     }
 
     Container::Container(const double mass, const double volume) {
-        if (mass < 0 || volume < 0 || mass * volume < EPSILON && mass + volume > EPSILON)
+        if ( mass < 0 || volume < 0 || (mass * volume < EPSILON && mass + volume > EPSILON) )
             throw std::invalid_argument("Incorrect mass or volume.");
         this->mass = mass;
         this->volume = volume;
@@ -85,17 +85,6 @@ namespace Prog2 {
         }
     }
 
-    Categories read_category(std::istream &is) {
-        std::string str_cat = readline(is);
-        if (str_cat == "Empty") return Categories::Empty;
-        else if (str_cat == "Single") return Categories::Single;
-        else if (str_cat == "Bulk") return Categories::Bulk;
-        else if (str_cat == "Dangerous") return Categories::Dangerous;
-        else if (str_cat == "Gas") return Categories::Gas;
-        else if (str_cat == "Liquid") return Categories::Liquid;
-        throw std::invalid_argument("Invalid category.");
-    }
-
     std::ostream &Container::output(std::ostream &os) const{
         os << "Name: " << this->name << std::endl;
         os << "Mass: " << this->mass << std::endl;
@@ -104,34 +93,63 @@ namespace Prog2 {
         return os;
     }
 
-    void Container::overload_compare(const Container &to) {
-        if (this->category == Categories::Dangerous || to.category == Categories::Dangerous)
+    // void Container::overload_compare(const Container &to) {
+    //     if (this->category == Categories::Dangerous || to.category == Categories::Dangerous)
+    //         throw std::invalid_argument("Its forbidden to overload dangerous cargos.");
+    //     if (to.category != Categories::Empty) {
+    //         if ( (this->category == Categories::Single && to.category != Categories::Single) || 
+    //             (this->category != Categories::Single && to.category == Categories::Single) )
+    //             throw std::invalid_argument("Incompatible categories.");
+    //         else if (this->category != Categories::Single && to.category != Categories::Single) {
+    //             if (this->name != to.name)
+    //                 throw std::invalid_argument("Incompatible cargos.");
+    //         }
+    //     }
+    // }
+
+    void overload_compare(const Container &from, const Container &to) {
+        Categories c_from = from.getCategory();
+        Categories c_to = to.getCategory();
+        if (c_from == Categories::Dangerous || c_to == Categories::Dangerous)
             throw std::invalid_argument("Its forbidden to overload dangerous cargos.");
-        if (to.category != Categories::Empty) {
-            if (this->category == Categories::Single && to.category != Categories::Single || \
-                this->category != Categories::Single && to.category == Categories::Single)
+        if (c_to != Categories::Empty) {
+            if ( (c_from == Categories::Single && c_to != Categories::Single) || \
+                (c_from != Categories::Single && c_to == Categories::Single) )
                 throw std::invalid_argument("Incompatible categories.");
-            else if (this->category != Categories::Single && to.category != Categories::Single) {
-                if (this->name != to.name)
+            else if (c_from != Categories::Single && c_to != Categories::Single) {
+                if (from.getName() != to.getName())
                     throw std::invalid_argument("Incompatible cargos.");
             }
         }
     }
 
     void change_category(const Container &from, Container &to) {
-        if (from.getCategory() == Categories::Bulk && to.getCategory() == Categories::Liquid || \
-            from.getCategory() == Categories::Bulk && to.getCategory() == Categories::Gas || \
-            from.getCategory() == Categories::Liquid && to.getCategory() == Categories::Gas)
+        if ( (from.getCategory() == Categories::Bulk && to.getCategory() == Categories::Liquid) || \
+            (from.getCategory() == Categories::Bulk && to.getCategory() == Categories::Gas) || \
+            (from.getCategory() == Categories::Liquid && to.getCategory() == Categories::Gas) )
             to.setCategory(from.getCategory());
     }
 
     void operator >> (Container &from, Container &to) {
-        from.overload_compare(to);
+        //from.overload_compare(to);
+        overload_compare(from, to);
         to.mass += from.mass;
         to.volume += from.volume;
         change_category(from, to);
         from.mass = 0;
         from.volume = 0;
+    }
+
+    Categories read_category(std::istream &is) {
+        std::string str_cat = readline(is);
+        str_cat = trim(str_cat);
+        if (str_cat == "Empty") return Categories::Empty;
+        else if (str_cat == "Single") return Categories::Single;
+        else if (str_cat == "Bulk") return Categories::Bulk;
+        else if (str_cat == "Dangerous") return Categories::Dangerous;
+        else if (str_cat == "Gas") return Categories::Gas;
+        else if (str_cat == "Liquid") return Categories::Liquid;
+        throw std::invalid_argument("Invalid category: " + str_cat);
     }
 
     Container &operator >> (std::istream &is, Container &c) {
@@ -160,13 +178,15 @@ namespace Prog2 {
         else if (abs(overload_mass - this->mass) < EPSILON)
             *this >> to;
         else {
-            this->overload_compare(to);
+            //this->overload_compare(to);
+            overload_compare(*this, to);
             to.mass += overload_mass;
-            this->mass -= overload_mass;
             double over_dens = this->density();
+            this->mass -= overload_mass;
             double over_vol = overload_mass / over_dens;
             this->volume -= over_vol;
             to.volume += over_vol;
+            change_category(*this, to);
         }
     }
 
@@ -177,8 +197,8 @@ namespace Prog2 {
     }
 
     void Container::addMass(const double mass) {
-        if (this->volume < EPSILON)
-            throw std::runtime_error("The volume is 0.");
+        // if (this->volume < EPSILON)
+        //     throw std::runtime_error("The volume is 0.");
         double dens = this->density();
         this->mass += mass;
         this->volume += mass / dens;
