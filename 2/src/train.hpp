@@ -1,27 +1,42 @@
 #include <iostream>
 #include <string>
+#include <algorithm>
+#include <list>
 
 #include "container.hpp"
 
 namespace Prog2 {
     class Train {
         private:
-            size_t length;
-            size_t curr_cnt;
-            Container *vector;
-            double max_mass;
-            double max_volume;
+            //size_t length;
+            //size_t curr_cnt;
+            //Container containers[100];
+            std::list<Container> containers;
+            double max_mass = 1000;
+            double max_volume = 100;
         public:
             Train();
-            Train(size_t length, double max_mass, double max_volume);
-            ~Train();
-
+            explicit Train(const Container &c);
+            Train(double max_mass, double max_volume);
+            //~Train();
             friend void operator += (Train &dest, const Container &cont);
+            Train &operator += (const Container &cont) {
+                if (cont.getMass() > this->max_mass - this->sum_mass())
+                    throw std::invalid_argument("Too much weight.");
+                if (cont.getVolume() > this->max_volume)
+                    throw std::invalid_argument("Too big volume.");
+                
+                this->containers.push_back(cont);
+                return *this;
+            }
+
             Container& operator[] (size_t index);
             
             double sum_mass();
             void delete_container(size_t index);
             double m_center();
-            std::ostream &Train::output(std::ostream &os);
+
+            std::ostream &output(std::ostream &os);
+            void input(std::istream &is);
     };
 }

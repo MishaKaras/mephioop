@@ -29,6 +29,7 @@ namespace Prog2 {
             void setCategory(const Categories category);
 
             std::ostream &output(std::ostream &os) const;
+            void input(std::istream &is);
 
             void overload(Container &to, const double overload_mass);
             friend void operator >> (Container &from, Container &to);

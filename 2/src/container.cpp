@@ -163,6 +163,10 @@ namespace Prog2 {
         return c;
     }
 
+    void Container::input(std::istream &is) {
+        is >> (*this);
+    }
+
     std::ostream &operator << (std::ostream &os, const Container &c) {
         os << "Name: " << c.name << std::endl;
         os << "Mass: " << c.mass << std::endl;

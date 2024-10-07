@@ -146,7 +146,6 @@ TEST_CASE("ContainerMethods", "Setters") {
             REQUIRE(c.getMass() == 0);
             REQUIRE(c.getVolume() == 0);
             REQUIRE(c.getCategory() == Categories::Empty);
-            iss.str("");
 
             str_c = "abc\n1\n2\nLiquid\n";
             std::istringstream iss_2(str_c);
@@ -155,12 +154,19 @@ TEST_CASE("ContainerMethods", "Setters") {
             REQUIRE(c.getMass() == 1);
             REQUIRE(c.getVolume() == 2);
             REQUIRE(c.getCategory() == Categories::Liquid);
-            iss_2.str("");
 
             str_c = "abc\n1\n2\nFijosisgsdgsdg\n";
             std::istringstream iss_3(str_c);
             REQUIRE_THROWS(iss_3 >> c);
-            iss_3.str("");
+
+            str_c = "def\n1\n1\nLiquid\n";
+            std::istringstream iss_4(str_c);
+            Container c_1;
+            c_1.input(iss_4);
+            REQUIRE(c_1.getName() == "def");
+            REQUIRE(c_1.getMass() == 1);
+            REQUIRE(c_1.getVolume() == 1);
+            REQUIRE(c_1.getCategory() == Categories::Liquid);
         }
         SECTION("AddMass") {
             Container c("c1", 1, 1, Categories::Liquid);
