@@ -12,10 +12,11 @@ namespace Prog2 {
             //size_t curr_cnt;
             //Container containers[100];
             std::list<Container> containers;
-            double max_mass = 1000;
-            double max_volume = 100;
+            double max_mass;
+            double max_volume;
+            bool safe_cnt();
         public:
-            Train();
+            Train() : max_mass(1000), max_volume(100) {};
             explicit Train(const Container &c);
             Train(double max_mass, double max_volume);
             //~Train();
@@ -35,6 +36,7 @@ namespace Prog2 {
             double sum_mass();
             void delete_container(size_t index);
             double m_center();
+            void minimize();
 
             std::ostream &output(std::ostream &os);
             void input(std::istream &is);

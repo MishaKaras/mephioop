@@ -13,6 +13,8 @@ namespace Prog2 {
 
     Train::Train(const Container &c) {
         this->containers.push_back(c);
+        this->max_mass = 1000;
+        this->max_volume = 100;
     }
 
     Train::Train(double max_mass, double max_volume) {
@@ -50,17 +52,33 @@ namespace Prog2 {
     
 
     void Train::delete_container(size_t index) {
-        if (index >= this->curr_cnt)
+        if (index >= this->containers.size())
             throw std::invalid_argument("There is no container in this spot.");
-        for (size_t i = index; i < this->curr_cnt - 1; i++)
-            this->containers[i] = this->containers[i+1];
-        (this->curr_cnt)--;
+        // for (size_t i = index; i < this->curr_cnt - 1; i++)
+        //     this->containers[i] = this->containers[i+1];
+        // (this->curr_cnt)--;
+        auto it = this->containers.begin();
+        std::advance(it, index);
+        this->containers.erase(it);
     }
 
     double Train::m_center() {
         double num = 0, den = 0;
-        for (int i = 0; i < this->curr_cnt; ++i)
-            num += (*this)[i].getMass() * (i + 1);
+        int length = 1;
+        // for (int i = 0; i < this->curr_cnt; ++i)
+        //     num += (*this)[i].getMass() * (i + 1);
+        
+        for (std::list<Container>::iterator it = this->containers.begin(); it != this->containers.end(); ++it) {
+            //length = std::distance(this->containers.begin(), it) + 1;
+            num += it->getMass() * length;
+            ++length;
+        }
+        for (size_t i = 0; i < this->containers.size(); i++)
+        {
+            num += (*this)[i].getMass() * length;
+            ++length;
+        }
+        
         den = this->sum_mass();
         return num / den;
     }
@@ -69,9 +87,9 @@ namespace Prog2 {
         //os << "Train length: " << this->length << std::endl;
         os << "Train max weight: " << this->max_mass << std::endl;
         os << "Train max volume of container: " << this->max_volume << std::endl;
-        os << "Current containers count: " << this->curr_cnt << std::endl;
-        for (size_t i = 0; i < this->curr_cnt; i++)
-            (*this)[i].output(os);
+        os << "Current containers count: " << this->containers.size() << std::endl;
+        for (auto const& i : this->containers)
+            i.output(os);
         return os;
     }
 
@@ -85,10 +103,61 @@ namespace Prog2 {
         if (max_volume < 0)
             throw std::invalid_argument("Max_volume is less than 0.");
         size_t curr_cnt = size_t(getint(is, 1));
-        this->curr_cnt = curr_cnt;
         this->max_mass = max_mass;
         this->max_volume = max_volume;
+        Container c;
         for (size_t i = 0; i < curr_cnt; i++)
-            is >> this->containers[i];
+        {
+            is >> c;
+            this->containers.push_back(c);
+        }
+    }
+
+    bool Train::safe_cnt() {
+        int dang_cnt = 0, safe_cnt = 0;
+        for (size_t i = 0; i < this->containers.size(); i++)
+        {
+            if ( (*this)[i].getCategory() == Categories::Dangerous )
+                ++dang_cnt;
+            else
+                ++safe_cnt;
+        }
+        return safe_cnt > (2 * (dang_cnt - 1));
+    }
+
+    void Train::minimize() {
+        for (size_t i = 0; i < this->containers.size() - 1; i++)
+        {
+            if (!safe_cnt())
+                break;
+            Container &ci = (*this)[i];
+            if (ci.getCategory() == Categories::Dangerous)
+                continue;
+            for (size_t j = i + 1; j < this->containers.size(); j++)
+            {    
+                double free_v = this->max_volume - ci.getVolume();
+                if (free_v < EPSILON)
+                    break;
+                Container &cj = (*this)[j];
+                if (cj.getMass() > EPSILON) {
+                    try
+                    {
+                        double ov_mass = std::min(free_v * cj.density(), cj.getMass());
+                        cj.overload(ci, ov_mass);
+                    }
+                    catch(const std::exception& ia)
+                    {
+                        continue;
+                    }
+                }
+                if (cj.getMass() < EPSILON) {
+                    this->delete_container(j);
+                    j--;
+                }
+                if (!safe_cnt())
+                    break;  
+            }
+            
+        }
     }
 }
