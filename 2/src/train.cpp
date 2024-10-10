@@ -113,7 +113,7 @@ namespace Prog2 {
         }
     }
 
-    bool Train::safe_cnt() {
+    int Train::safe_cnt() {
         int dang_cnt = 0, safe_cnt = 0;
         for (size_t i = 0; i < this->containers.size(); i++)
         {
@@ -122,13 +122,13 @@ namespace Prog2 {
             else
                 ++safe_cnt;
         }
-        return safe_cnt > (2 * (dang_cnt - 1));
+        return safe_cnt - (2 * (dang_cnt - 1));
     }
 
     void Train::minimize() {
         for (size_t i = 0; i < this->containers.size() - 1; i++)
         {
-            if (!safe_cnt())
+            if (safe_cnt() <= 0)
                 break;
             Container &ci = (*this)[i];
             if (ci.getCategory() == Categories::Dangerous)
@@ -154,10 +154,125 @@ namespace Prog2 {
                     this->delete_container(j);
                     j--;
                 }
-                if (!safe_cnt())
+                if (safe_cnt() <= 0)
                     break;  
             }
             
         }
+    }
+
+
+
+    void Train::safety() {
+        bool flag = false;
+        int need_to_add = -safe_cnt();
+        //auto er_it = this->containers.begin();
+        size_t ind_s = 0;
+        size_t ind_e = 0;
+        do
+        {
+            for (size_t i = 0; i < this->containers.size() - 1; i++)
+            {
+                Container &ci = (*this)[i];
+                if (ci.getCategory() != Categories::Dangerous)
+                    continue;
+                Container &cj = ci;
+                size_t j_ind = i;
+                for (size_t j = i + 1; j < this->containers.size(); j++)
+                {
+                    if ((*this)[j].getCategory() == Categories::Dangerous) {
+                        cj = (*this)[j];
+                        j_ind = j;
+                        break;
+                    }
+                }
+                if (j_ind != i) {
+                    while (j_ind - i < 3) {
+                        if (need_to_add > 0) {
+                            Container c;
+                            auto it = this->containers.begin();
+                            std::advance(it, i + 1);
+                            this->containers.insert(it, c);
+                            need_to_add--;
+                        }
+                        else if ((*this)[0].getCategory() != Categories::Dangerous) {
+                            Container c((*this)[0]);
+                            //er_it = this->containers.begin();
+                            auto it = this->containers.begin();
+                            std::advance(it, i + 1);
+                            this->containers.insert(it, c);
+                            it = this->containers.begin();
+                            this->containers.erase(it);
+                        }
+                        else if ((*this)[this->containers.size()-1].getCategory() != Categories::Dangerous) {
+                            Container c((*this)[this->containers.size()-1]);
+                            //er_it = this->containers.end();
+                            auto it = this->containers.begin();
+                            std::advance(it, i + 1);
+                            this->containers.insert(it, c);
+                            it = this->containers.end();
+                            this->containers.erase(it);
+                        }
+                        else {
+                            int first = 0, sec = -1;
+                            for (size_t k = 0; k < this->containers.size() - 1; k++)
+                            {
+                                if (k == i)
+                                    continue;
+                                if ((*this)[k].getCategory() == Categories::Dangerous) {
+                                    first = k;
+                                    for (size_t l = k + 1; l < this->containers.size(); l++) {
+                                        if ((*this)[l].getCategory() == Categories::Dangerous) {
+                                            
+                                        }
+                                    }
+                                }
+                            }
+                            
+                            
+                        }
+                    }
+                }
+            }
+            
+        } while (flag);
+        
+    }
+
+    int *Train::find_danger_pos() {
+        int *res = nullptr;
+        int size = 0;
+        for (size_t i = 0; i < this->containers.size(); i++)
+        {
+            if ((*this)[i].getCategory() == Categories::Dangerous)
+                ++size;
+        }
+        res = new int[size];
+        int ptr = 0;
+        for (size_t i = 0; i < this->containers.size(); i++)
+        {
+            if ((*this)[i].getCategory() == Categories::Dangerous)
+                res[ptr++] = i;
+        }
+        return res;
+    }
+
+
+
+    void Train::safety_2() {
+        std::list<int> dang_pos;
+        for (size_t i = 0; i < this->containers.size(); i++)
+        {
+            if ((*this)[i].getCategory() == Categories::Dangerous)
+                dang_pos.push_back(i);
+        }
+        bool flag = false;
+        do
+        {
+            int p1 = -1, p2 = 0;
+            
+        } while (flag);
+        
+        
     }
 }
