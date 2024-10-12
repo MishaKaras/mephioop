@@ -28,14 +28,16 @@ namespace Prog2 {
     //     delete[] this->containers;
     // }
     
-    double Train::sum_mass() {
+    double Train::sum_mass() const{
         double res = 0;
         for (int i = 0; i < this->containers.size(); ++i)
             res += (*this)[i].getMass();
         return res;
     }
 
-    Container& Train::operator[] (size_t index) {
+    const Container& Train::operator[] (size_t index) const {
+        if (index >= this->containers.size())
+            throw std::out_of_range("Index is out of range.");
         auto it = this->containers.begin();
         std::advance(it, index);
         return *it;
@@ -83,7 +85,7 @@ namespace Prog2 {
         return num / den;
     }
 
-    std::ostream &Train::output(std::ostream &os){
+    std::ostream &Train::output(std::ostream &os) const {
         //os << "Train length: " << this->length << std::endl;
         os << "Train max weight: " << this->max_mass << std::endl;
         os << "Train max volume of container: " << this->max_volume << std::endl;
@@ -130,7 +132,7 @@ namespace Prog2 {
         {
             if (safe_cnt() <= 0)
                 break;
-            Container &ci = (*this)[i];
+            Container ci = (*this)[i];
             if (ci.getCategory() == Categories::Dangerous)
                 continue;
             for (size_t j = i + 1; j < this->containers.size(); j++)
@@ -138,7 +140,7 @@ namespace Prog2 {
                 double free_v = this->max_volume - ci.getVolume();
                 if (free_v < EPSILON)
                     break;
-                Container &cj = (*this)[j];
+                Container cj = (*this)[j];
                 if (cj.getMass() > EPSILON) {
                     try
                     {
@@ -162,117 +164,71 @@ namespace Prog2 {
     }
 
 
-
     void Train::safety() {
-        bool flag = false;
         int need_to_add = -safe_cnt();
-        //auto er_it = this->containers.begin();
-        size_t ind_s = 0;
-        size_t ind_e = 0;
-        do
+        size_t cnt_1 = 10, cnt_2, safe_ptr;
+        for (size_t i = 0; i < this->containers.size(); i++)
         {
-            for (size_t i = 0; i < this->containers.size() - 1; i++)
-            {
-                Container &ci = (*this)[i];
-                if (ci.getCategory() != Categories::Dangerous)
-                    continue;
-                Container &cj = ci;
-                size_t j_ind = i;
-                for (size_t j = i + 1; j < this->containers.size(); j++)
+            if ((*this)[i].getCategory() == Categories::Dangerous) {
+                while (cnt_1 < 2)
                 {
-                    if ((*this)[j].getCategory() == Categories::Dangerous) {
-                        cj = (*this)[j];
-                        j_ind = j;
-                        break;
-                    }
-                }
-                if (j_ind != i) {
-                    while (j_ind - i < 3) {
-                        if (need_to_add > 0) {
-                            Container c;
-                            auto it = this->containers.begin();
-                            std::advance(it, i + 1);
-                            this->containers.insert(it, c);
-                            need_to_add--;
-                        }
-                        else if ((*this)[0].getCategory() != Categories::Dangerous) {
-                            Container c((*this)[0]);
-                            //er_it = this->containers.begin();
-                            auto it = this->containers.begin();
-                            std::advance(it, i + 1);
-                            this->containers.insert(it, c);
-                            it = this->containers.begin();
-                            this->containers.erase(it);
-                        }
-                        else if ((*this)[this->containers.size()-1].getCategory() != Categories::Dangerous) {
-                            Container c((*this)[this->containers.size()-1]);
-                            //er_it = this->containers.end();
-                            auto it = this->containers.begin();
-                            std::advance(it, i + 1);
-                            this->containers.insert(it, c);
-                            it = this->containers.end();
-                            this->containers.erase(it);
-                        }
-                        else {
-                            int first = 0, sec = -1;
-                            for (size_t k = 0; k < this->containers.size() - 1; k++)
-                            {
-                                if (k == i)
-                                    continue;
-                                if ((*this)[k].getCategory() == Categories::Dangerous) {
-                                    first = k;
-                                    for (size_t l = k + 1; l < this->containers.size(); l++) {
-                                        if ((*this)[l].getCategory() == Categories::Dangerous) {
-                                            
-                                        }
-                                    }
+                    Container c;
+                    if (need_to_add <= 0) {     //search for gap with >2 safe containers
+                        cnt_2 = 10;
+                        for (size_t j = 0; j < this->containers.size(); j++)
+                        {
+                            c = (*this)[i];
+                            if (c.getCategory() != Categories::Dangerous) {
+                                if (cnt_2 > 2) {
+                                    safe_ptr = j;
+                                    break;
                                 }
+                                else
+                                    cnt_2++;
                             }
-                            
-                            
+                            else
+                                cnt_2 = 0;
                         }
+                        c = (*this)[safe_ptr];
                     }
+                    auto it = this->containers.begin();
+                    std::advance(it, i - 1);
+                    this->containers.insert(it, c);
+                    if (need_to_add > 0)
+                        need_to_add--;
+                    else {
+                        it = this->containers.begin();
+                        std::advance(it, safe_ptr);
+                        this->containers.erase(it);
+                    }
+
                 }
+                cnt_1 = 0;
             }
-            
-        } while (flag);
-        
+            else    
+                cnt_1++;
+        }
     }
 
-    int *Train::find_danger_pos() {
-        int *res = nullptr;
-        int size = 0;
-        for (size_t i = 0; i < this->containers.size(); i++)
-        {
-            if ((*this)[i].getCategory() == Categories::Dangerous)
-                ++size;
-        }
-        res = new int[size];
-        int ptr = 0;
-        for (size_t i = 0; i < this->containers.size(); i++)
-        {
-            if ((*this)[i].getCategory() == Categories::Dangerous)
-                res[ptr++] = i;
-        }
-        return res;
+    Train &operator >> (std::istream &is, Train &t) {
+        double max_mass = getdouble(is);
+        if (max_mass < EPSILON)
+            throw std::invalid_argument("Max mass cannot be <= 0.");
+        double max_vol = getdouble(is);
+        if (max_vol < EPSILON)
+            throw std::invalid_argument("Max volume cannot be <= 0.");
+        t.max_mass = max_mass;
+        t.max_volume = max_vol;
+        return t;
     }
 
-
-
-    void Train::safety_2() {
-        std::list<int> dang_pos;
-        for (size_t i = 0; i < this->containers.size(); i++)
-        {
-            if ((*this)[i].getCategory() == Categories::Dangerous)
-                dang_pos.push_back(i);
+    std::ostream &operator << (std::ostream &os, const Train &t) {
+        os << "Max mass: " << t.getMax_mass() << std::endl;
+        os << "Max volume: " << t.getMax_volume() << std::endl;
+        os << "Current total mass: " << t.sum_mass() << std::endl;
+        for (auto const& i : t.getContainers()) {
+            os << i;
         }
-        bool flag = false;
-        do
-        {
-            int p1 = -1, p2 = 0;
-            
-        } while (flag);
-        
-        
+        return os;
     }
 }
