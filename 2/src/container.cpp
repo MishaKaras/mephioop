@@ -93,20 +93,6 @@ namespace Prog2 {
         return os;
     }
 
-    // void Container::overload_compare(const Container &to) {
-    //     if (this->category == Categories::Dangerous || to.category == Categories::Dangerous)
-    //         throw std::invalid_argument("Its forbidden to overload dangerous cargos.");
-    //     if (to.category != Categories::Empty) {
-    //         if ( (this->category == Categories::Single && to.category != Categories::Single) || 
-    //             (this->category != Categories::Single && to.category == Categories::Single) )
-    //             throw std::invalid_argument("Incompatible categories.");
-    //         else if (this->category != Categories::Single && to.category != Categories::Single) {
-    //             if (this->name != to.name)
-    //                 throw std::invalid_argument("Incompatible cargos.");
-    //         }
-    //     }
-    // }
-
     void overload_compare(const Container &from, const Container &to) {
         Categories c_from = from.getCategory();
         Categories c_to = to.getCategory();
