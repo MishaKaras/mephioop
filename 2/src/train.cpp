@@ -25,7 +25,7 @@ namespace Prog2 {
         this->max_volume = max_volume;
     }
 
-    Train::Train (const Train &other) : max_mass(other.max_mass), max_volume(other.max_volume) {
+    Train::Train (Train &other) : max_mass(other.max_mass), max_volume(other.max_volume) {
         if (other.cont_list.size())
             cont_list = other.cont_list;
     }
@@ -53,23 +53,9 @@ namespace Prog2 {
     Container& Train::operator[] (size_t index) const {
         if (index >= cont_list.size())
             throw std::out_of_range("Index is out of range.");
-        // auto it = this->containers.begin();
-        // std::advance(it, index);
-        // return *it;
         Container &res = cont_list.find(index);
         return res;
-    }
-
-    // void operator += (Train &dest, Container &cont) {
-    //     if (cont.getMass() > dest.max_mass - dest.sum_mass())
-    //         throw std::invalid_argument("Too much weight.");
-    //     if (cont.getVolume() > dest.max_volume)
-    //         throw std::invalid_argument("Too big volume.");
-    //     //dest.containers.push_back(cont);
-    //     dest.cont_list.push_back(cont);
-    // }
-
-    
+    }    
 
     void Train::delete_container(size_t index) {
         if (index >= cont_list.size())
@@ -172,14 +158,12 @@ namespace Prog2 {
         for (size_t i = 0; i < cont_list.size(); i++ ) {
             if ((*this)[i].getCategory() == Categories::Dangerous) {
                 first_d = i;
-                std::cout << "First_d: " << first_d << std::endl;
                 break;
             }
         }
         for (int i = cont_list.size() - 1; i >= 0; i--) {
             if ((*this)[i].getCategory() == Categories::Dangerous) {
                 last_d = i;
-                std::cout << "Last_d: " << last_d << std::endl;
                 break;
             }
         }
@@ -194,7 +178,6 @@ namespace Prog2 {
                             cnt_2 = 10;
                             for (size_t j = 0; j < cont_list.size(); j++)
                             {
-                                //c = (*this)[j];
                                 if ((*this)[j].getCategory() != Categories::Dangerous) {
                                     if (cnt_2 > 2 || j < first_d || j > last_d) {
                                         safe_ptr = j;
@@ -209,12 +192,14 @@ namespace Prog2 {
                             c = (*this)[safe_ptr];
                         }
                         cont_list.insert(c, i);
+                        ++i;
+                        std::cout << "Size: " << cont_list.size() << std::endl;
                         if (need_to_add > 0)
                             need_to_add--;
                         else {
                             cont_list.erase(safe_ptr);
                         }
-
+                        cnt_1++;
                     }
                     cnt_1 = 0;
                 }
@@ -267,8 +252,8 @@ namespace Prog2 {
             max_volume = from.max_volume;
             from.max_mass = 0;
             from.max_volume = 0;
-            cont_list = std::move(from.cont_list);
-            //from.cont_list.clean();
+            cont_list = from.cont_list;
+            from.cont_list.clean();
         }
         return *this;
     }

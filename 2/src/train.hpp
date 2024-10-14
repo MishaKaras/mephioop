@@ -20,7 +20,7 @@ namespace Prog2 {
             Train() : max_mass(1000), max_volume(100) {};
             explicit Train(Container &c);
             Train(double max_mass, double max_volume);
-            Train(const Train &other);
+            Train(Train &other);
             Train(Train &&from) noexcept;
             ~Train();
             //std::list<Container> getContainers() const { return containers; }
@@ -35,6 +35,8 @@ namespace Prog2 {
                 if (cont.getVolume() > this->max_volume)
                     throw std::invalid_argument("Too big volume.");
                 cont_list.push_back(cont);
+                //std::cout << cont_list.end().getMass() << std::endl;
+                //std::cout << cont_list.begin().getMass() << std::endl;
                 return *this;
             }
 

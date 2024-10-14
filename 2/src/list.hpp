@@ -44,13 +44,13 @@ namespace Prog2 {
 
     template <typename T>
     void List<T>::push_back(T &value) {
-        Node *newN = new Node(value);
+        Node *newN_ptr = new Node(value);
         if (_head == nullptr)
-            _head = _tail = newN;
+            _head = _tail = newN_ptr;
         else {
-            _tail->_next = newN;
-            newN->_prev = _tail;
-            _tail = newN;
+            _tail->_next = newN_ptr;
+            newN_ptr->_prev = _tail;
+            _tail = newN_ptr;
         }
         _size++;
     }
@@ -153,9 +153,8 @@ namespace Prog2 {
     template <typename T>
     List<T> &List<T>::operator=(const List<T>& other) {
         clean();
-        _size = other._size;
         Node *ptr = other._head;
-        for (size_t i = 0; i < _size; i++)
+        for (size_t i = 0; i < other._size; i++)
         {
             push_back(ptr->_data);
             ptr = ptr->_next;

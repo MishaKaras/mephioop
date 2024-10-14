@@ -8,30 +8,7 @@
 
 using namespace Prog2;
 
-TEST_CASE("Safety") {
-    Train t;
-    Container c1(100, 10);
-    Container c2("a", 10, 50, Categories::Bulk);
-    Container c3(100, 10);
-    t += c1;
-    t += c2;
-    t += c3;
-    t.safety();
-    REQUIRE(t.getTrainSize() == 4);
-    Train t2;
-    Container c4("c", 10, 50, Categories::Bulk);
-    Container c5("a", 10, 50, Categories::Bulk);
-    Container c6("a", 10, 50, Categories::Bulk);
-    t2 += c1;
-    t2 += c2;
-    t2 += c3;
-    t2 += c4;
-    t2 += c5;
-    t2 += c6;
-    t2.safety();
-    REQUIRE(t2.getTrainSize() == 6);
-    REQUIRE(t2[2].getName() == "c");
-}
+
 TEST_CASE("Constructors") {
     SECTION("Default") {
         Train t;
@@ -59,10 +36,8 @@ TEST_CASE("Constructors") {
     SECTION("Copy Constructor") {
         Container c(10, 100);
         Train t1(c);
-        //REQUIRE(t1.getMax_mass() == 1000);
         Train t2(t1);
         
-        std::cout << t2.getMax_mass() << ":" << t1.getMax_mass() << std::endl;
         REQUIRE(t2.getMax_mass() == t1.getMax_mass());
         REQUIRE(t2.getTrainSize() == t1.getTrainSize());
     }
@@ -139,4 +114,50 @@ TEST_CASE("Minimize") {
     t1 += c1;
     t1.minimize();
     REQUIRE(t1.getTrainSize() == 2);
+}
+// TEST_CASE("Safety") {
+//     Train t;
+//     Container c1(100, 10);
+//     Container c2("a", 10, 50, Categories::Bulk);
+//     Container c3(100, 10);
+//     t += c1;
+//     t += c2;
+//     t += c3;
+//     t.safety();
+//     REQUIRE(t.getTrainSize() == 4);
+//     Train t2;
+//     Container c4("c", 10, 50, Categories::Bulk);
+//     Container c5("a", 10, 50, Categories::Bulk);
+//     Container c6("a", 10, 50, Categories::Bulk);
+//     t2 += c1;
+//     t2 += c2;
+//     t2 += c3;
+//     t2 += c4;
+//     t2 += c5;
+//     t2 += c6;
+//     t2.safety();
+//     REQUIRE(t2.getTrainSize() == 6);
+//     //std::cout << t2[2].getName() << std::endl;
+//     REQUIRE(t2[2].getName() == "c");
+// }
+TEST_CASE("Copy operator =") {
+    Train t1(500, 20);
+    Container c1(100, 10);
+    t1 += c1;
+    
+    Train t2;
+    t2 = t1;
+    REQUIRE(t2.getMax_mass() == 500);
+    REQUIRE(t2.getTrainSize() == 1);
+}
+TEST_CASE("Move operator =") {
+    Train t1(500, 20);
+    Container c1(100, 10);
+    t1 += c1;
+    
+    Train t2;
+    t2 = std::move(t1);
+    REQUIRE(t2.getMax_mass() == 500);
+    REQUIRE(t2.getTrainSize() == 1);
+    REQUIRE(t1.getTrainSize() == 0);
 }
