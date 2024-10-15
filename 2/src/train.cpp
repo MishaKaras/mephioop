@@ -153,7 +153,6 @@ namespace Prog2 {
 
     void Train::safety() {
         int need_to_add = -safe_cnt();
-        size_t cnt_1 = 10, cnt_2, safe_ptr;
         size_t first_d = -1, last_d = -1;
         for (size_t i = 0; i < cont_list.size(); i++ ) {
             if ((*this)[i].getCategory() == Categories::Dangerous) {
@@ -168,14 +167,16 @@ namespace Prog2 {
             }
         }
         if (first_d != last_d) {
+            size_t cnt_1 = 10;
             for (size_t i = 0; i < cont_list.size(); i++)
             {
                 if ((*this)[i].getCategory() == Categories::Dangerous) {
                     while (cnt_1 < 2)
                     {
                         Container c;
+                        size_t safe_ptr = -1;
                         if (need_to_add <= 0) {     //search for gap with >2 safe containers
-                            cnt_2 = 10;
+                            size_t cnt_2 = 0;
                             for (size_t j = 0; j < cont_list.size(); j++)
                             {
                                 if ((*this)[j].getCategory() != Categories::Dangerous) {

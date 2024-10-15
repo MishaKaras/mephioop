@@ -21,26 +21,173 @@ namespace Prog2 {
             size_t _size;
 
         public:
+            class Iterator {
+                private:
+                    Node *_current;
+                public:
+                    explicit Iterator(Node *node) : _current(node) {}
+                    
+                    T& operator*() {
+                        return _current->_data;
+                    }
+
+                    Iterator& operator++() {        // Prefix increment
+                        if (_current)
+                            _current = _current->_next;
+                        return *this;
+                    }
+
+                    Iterator operator++(int) {        // Prefix increment
+                        Iterator temp = *this;
+                        if (_current)
+                            _current = _current->_next;
+                        return temp;
+                    }
+
+                    Iterator& operator--() {        // Prefix decrement
+                        if (_current)
+                            _current = _current->_prev;
+                        return *this;
+                    }
+
+                    Iterator operator--(int) {        // Prefix decrement
+                        Iterator temp = *this;
+                        if (_current)
+                            _current = _current->_prev;
+                        return temp;
+                    }
+
+                    bool operator!=(const Iterator &other) const {
+                        return _current != other._current;
+                    }
+
+                    bool operator==(const Iterator &other) const {
+                        return _current == other._current;
+                    }
+
+                    Iterator& operator+=(int n) {        // Prefix increment
+                        for (size_t i = 0; i < n; ++i) {
+                            if (_current)
+                                _current = _current->_next;
+                            else
+                                return nullptr;
+                        }
+                        return *this;
+                    }
+
+                    Iterator& operator-=(int n) {        // Prefix increment
+                        for (size_t i = 0; i < n; ++i) {
+                            if (_current)
+                                _current = _current->_prev;
+                            else
+                                return nullptr;
+                        }
+                        return *this;
+                    }
+
+                    Iterator operator+(int n) {
+                        Iterator temp = *this;
+                        for (size_t i = 0; i < n; i++)
+                        {
+                            if (temp._current)
+                                temp._current = temp._current->_next;
+                            else
+                                return nullptr;
+                        }
+                        return temp;
+                    }
+
+                    Iterator operator-(int n) {
+                        Iterator temp = *this;
+                        for (size_t i = 0; i < n; i++)
+                        {
+                            if (temp._current)
+                                temp._current = temp._current->_prev;
+                            else
+                                return nullptr;
+                        }
+                        return temp;
+                    }
+
+                    bool operator==(const Iterator &other) {
+                        bool res = false;
+                        if (other._current == (*this)._current)
+                            res = true;
+                        return res;
+                    }
+
+                    bool operator!=(const Iterator &other) {
+                        bool res = false;
+                        if (other._current != (*this)._current)
+                            res = true;
+                        return res;
+                    }
+
+                    size_t operator-(const Iterator &other) {
+                        Iterator temp = *this;
+                        size_t res = 0;
+                        while (temp._current)
+                        {
+                            if (temp == other)
+                                return res;
+                            res++;
+                            temp._current = temp._current->_next;
+                        }
+                        temp = *this;
+                        res = 0;
+                        while (temp._current)
+                        {
+                            if (temp == other)
+                                return res;
+                            res--;
+                            temp._current = temp._current->_prev;
+                        }
+                    }
+
+                    bool operator<(const Iterator &other) {
+                        if ((*this) - other < 0)
+                            return true;
+                        return false;
+                    }
+
+                    bool operator<=(const Iterator &other) {
+                        if ((*this) - other <= 0)
+                            return true;
+                        return false;
+                    }
+
+                    bool operator>(const Iterator &other) {
+                        if ((*this) - other > 0)
+                            return true;
+                        return false;
+                    }
+
+                    bool operator>=(const Iterator &other) {
+                        if ((*this) - other >= 0)
+                            return true;
+                        return false;
+                    }
+            };
+
             List() : _head(nullptr), _tail(nullptr), _size(0) {};
             ~List();
-            //List (const List &other);
             void clean();
             void push_back(T &value);
-            //void push_back(const T &value);
             size_t size() const {return _size; };
             T &find(size_t index) const;
             void erase(size_t index);
             void insert(T &value, size_t index);
-            T &begin() const;
-            T &end() const;
+            T &begin() const; // Убрать
+            T &end() const; // Убрать
             List<T> &operator=(const List<T>& other);
-    };
 
-    // template <typename T>
-    // List<T>::List (const List &other) {
-    //     _size = other._size;
-    
-    // }
+            Iterator begin() {
+                return Iterator(_head);
+            }
+            Iterator end() {
+                return Iterator(nullptr);
+            }
+    };
 
     template <typename T>
     void List<T>::push_back(T &value) {
@@ -159,6 +306,7 @@ namespace Prog2 {
             push_back(ptr->_data);
             ptr = ptr->_next;
         }
+        _size = other._size;
         return *this;
     }
 }
