@@ -4,11 +4,11 @@
 #include <iostream>
 
 namespace Prog2 {
-    template <typename T>
+    template <class T>
     class List {
         private:
             struct Node {
-                T &_data;
+                T _data;
                 Node *_prev;
                 Node *_next;
 
@@ -174,20 +174,26 @@ namespace Prog2 {
             void clean();
             void push_back(T &value);
             size_t size() const {return _size; };
-            T &find(size_t index) const;
+            //T find(size_t index) const;
             void erase(size_t index);
             void insert(T &value, size_t index);
-            T &begin() const; // Убрать
-            T &end() const; // Убрать
             List<T> &operator=(const List<T>& other);
+            Iterator find(size_t index) const;
 
-            Iterator begin() {
-                return Iterator(_head);
-            }
-            Iterator end() {
-                return Iterator(nullptr);
-            }
+            Iterator begin() const;
+
+            Iterator end() const;
     };
+
+    template <class T>
+    List<T>::Iterator List<T>::begin() const {
+        return Iterator(_head);
+    }
+
+    template <class T>
+    List<T>::Iterator List<T>::end() const {
+        return Iterator(nullptr);
+    }
 
     template <typename T>
     void List<T>::push_back(T &value) {
@@ -233,29 +239,24 @@ namespace Prog2 {
         _tail = nullptr;
     }
 
-    template <typename T>
-    T &List<T>::find(size_t index) const {
-        Node *res = _head;
-        for (size_t i = 0; i < index; i++)
-            res = res->_next;
-        return res->_data;
+    // template <typename T>
+    // T List<T>::find(size_t index) const {
+    //     Node *res = _head;
+    //     for (size_t i = 0; i < index; i++)
+    //         res = res->_next;
+    //     return res->_data;
+    // }
+
+    template <class T>
+    List<T>::Iterator List<T>::find(size_t index) const {
+        auto it = begin();
+        it += index;
+        return it;
     }
 
     template <typename T>
     void List<T>::erase(size_t index) {
         Node *ptr = _head;
-        // if (index == 0) {
-        //     if (ptr._next != nullptr)
-        //         (ptr._next)._prev = nullptr;     
-        //     _head = _head._next;
-        // }
-        // if (index == size - 1) {
-        //     ptr = _tail;
-        //     if (ptr._prev != nullptr)
-        //         (ptr._prev)._next = nullptr;
-        //     _tail = _tail._prev;
-        // }
-        // else {
         for (size_t i = 0; i < index; i++)
             ptr = ptr->_next;
 
@@ -268,7 +269,6 @@ namespace Prog2 {
             _head = _head->_next;
         if (ptr == _tail)
             _tail = _tail->_prev;
-        //}
         delete ptr;
         --_size;
     }
@@ -287,15 +287,15 @@ namespace Prog2 {
         _size++;
     }
 
-    template <typename T>
-    T &List<T>::begin() const {
-        return _head->_data;
-    }
+    // template <typename T>
+    // T &List<T>::begin() const {
+    //     return _head->_data;
+    // }
 
-    template <typename T>
-    T &List<T>::end() const {
-        return _tail->_data;
-    }
+    // template <typename T>
+    // T &List<T>::end() const {
+    //     return _tail->_data;
+    // }
 
     template <typename T>
     List<T> &List<T>::operator=(const List<T>& other) {

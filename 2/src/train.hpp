@@ -39,8 +39,9 @@ namespace Prog2 {
                 //std::cout << cont_list.begin().getMass() << std::endl;
                 return *this;
             }
-
-            Container& operator[] (size_t index) const;
+            
+            Container operator[] (size_t index) const;
+            //List<Container>::Iterator operator[] (size_t index) const;
 
             friend Train &operator >> (std::istream &is, Train &t);
             friend std::ostream &operator << (std::ostream &os, const Train &c);

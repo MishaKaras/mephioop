@@ -45,18 +45,25 @@ namespace Prog2 {
     
     double Train::sum_mass() const{
         double res = 0;
-        for (size_t i = 0; i < cont_list.size(); ++i)
-            res += (*this)[i].getMass();
+        for (auto it = cont_list.begin(); it != cont_list.end(); it++)
+            res += (*it).getMass();
         return res;
     }
 
-    Container& Train::operator[] (size_t index) const {
+    Container Train::operator[] (size_t index) const {
         if (index >= cont_list.size())
             throw std::out_of_range("Index is out of range.");
-        Container &res = cont_list.find(index);
-        return res;
-    }    
+        List<Container>::Iterator res = cont_list.find(index);        
+        return *res;
+    }
 
+    // List<Container>::Iterator Train::operator[] (size_t index) const {
+    //     if (index >= cont_list.size())
+    //         throw std::out_of_range("Index is out of range.");
+    //     List<Container>::Iterator res = cont_list.find(index);        
+    //     return res;
+    // }
+    
     void Train::delete_container(size_t index) {
         if (index >= cont_list.size())
             throw std::invalid_argument("There is no container in this spot.");
@@ -66,11 +73,15 @@ namespace Prog2 {
     double Train::m_center() {
         double num = 0, den = 0;
         int length = 1;
-        for (size_t i = 0; i < cont_list.size(); i++)
-        {
-            num += (*this)[i].getMass() * length;
+        // for (size_t i = 0; i < cont_list.size(); i++)
+        // {
+        //     num += (*this)[i].getMass() * length;
+        //     ++length;
+        // }
+        for (auto it = cont_list.begin(); it != cont_list.end(); it++) {
+            num += (*it).getMass() * length;
             ++length;
-        }        
+        }
         den = sum_mass();
         return num / den;
     }
@@ -79,8 +90,8 @@ namespace Prog2 {
         os << "Train max weight: " << max_mass << std::endl;
         os << "Train max volume of container: " << max_volume << std::endl;
         os << "Current containers count: " << cont_list.size() << std::endl;
-        for (size_t i = 0; i < cont_list.size(); i++)
-            (*this)[i].output(os);
+        for (auto it = cont_list.begin(); it != cont_list.end(); it++)
+            (*it).output(os);
         return os;
     }
 
@@ -104,9 +115,9 @@ namespace Prog2 {
 
     int Train::safe_cnt() {
         int dang_cnt = 0, safe_cnt = 0;
-        for (size_t i = 0; i < cont_list.size(); i++)
+        for (auto it = cont_list.begin(); it != cont_list.end(); it++)
         {
-            if ( (*this)[i].getCategory() == Categories::Dangerous )
+            if ( (*it).getCategory() == Categories::Dangerous )
                 ++dang_cnt;
             else
                 ++safe_cnt;
@@ -115,19 +126,21 @@ namespace Prog2 {
     }
 
     void Train::minimize() {
+        //for (auto ci = cont_list.begin(); ci != cont_list.end(); ci++)
         for (size_t i = 0; i < cont_list.size() - 1; i++)
-        {
+        {            
             if (safe_cnt() <= 0)
                 break;
-            Container &ci = (*this)[i];
+            Container ci = (*this)[i];
             if (ci.getCategory() == Categories::Dangerous)
                 continue;
+            //for (auto cj = ci + 1; cj != cont_list.end(); cj++)
             for (size_t j = i + 1; j < cont_list.size(); j++)
-            {    
+            {
                 double free_v = this->max_volume - ci.getVolume();
                 if (free_v < EPSILON)
                     break;
-                Container &cj = (*this)[j];
+                Container cj = (*this)[j];
                 if (cj.getMass() > EPSILON) {
                     try
                     {
@@ -146,69 +159,115 @@ namespace Prog2 {
                 if (safe_cnt() <= 0)
                     break;  
             }
-            
         }
     }
-
 
     void Train::safety() {
-        int need_to_add = -safe_cnt();
-        size_t first_d = -1, last_d = -1;
-        for (size_t i = 0; i < cont_list.size(); i++ ) {
-            if ((*this)[i].getCategory() == Categories::Dangerous) {
-                first_d = i;
+        Container first_d;
+        int found_id = 0;
+        int add_cnt = -safe_cnt();
+        for (auto it = cont_list.begin(); it != cont_list.end(); it++)
+        {
+            if ((*it).getCategory() == Categories::Dangerous) {
+                first_d = *it;
+                found_id = true;
                 break;
             }
+            found_id++;
         }
-        for (int i = cont_list.size() - 1; i >= 0; i--) {
-            if ((*this)[i].getCategory() == Categories::Dangerous) {
-                last_d = i;
-                break;
-            }
+        if (found_id == cont_list.size())
+            return ;
+        else if (found_id > 0) {
+            cont_list.insert(first_d, 0);
+            delete_container(++found_id);
         }
-        if (first_d != last_d) {
-            size_t cnt_1 = 10;
-            for (size_t i = 0; i < cont_list.size(); i++)
-            {
-                if ((*this)[i].getCategory() == Categories::Dangerous) {
-                    while (cnt_1 < 2)
-                    {
-                        Container c;
-                        size_t safe_ptr = -1;
-                        if (need_to_add <= 0) {     //search for gap with >2 safe containers
-                            size_t cnt_2 = 0;
-                            for (size_t j = 0; j < cont_list.size(); j++)
-                            {
-                                if ((*this)[j].getCategory() != Categories::Dangerous) {
-                                    if (cnt_2 > 2 || j < first_d || j > last_d) {
-                                        safe_ptr = j;
-                                        break;
-                                    }
-                                    else
-                                        cnt_2++;
-                                }
-                                else
-                                    cnt_2 = 0;
-                            }
-                            c = (*this)[safe_ptr];
-                        }
-                        cont_list.insert(c, i);
-                        ++i;
-                        std::cout << "Size: " << cont_list.size() << std::endl;
-                        if (need_to_add > 0)
-                            need_to_add--;
-                        else {
-                            cont_list.erase(safe_ptr);
-                        }
-                        cnt_1++;
-                    }
-                    cnt_1 = 0;
+        for (size_t i = 0; i < cont_list.size(); i++)
+        {
+            Container curr = (*this)[i];
+            if (curr.getCategory() == Categories::Dangerous && i % 3 != 0) {
+                if (add_cnt > 0) {
+                    Container ins;
+                    cont_list.insert(ins, i);
+                    add_cnt--;
                 }
-                else    
-                    cnt_1++;
+                else {
+                    int swap_id = 0;
+                    for (auto it = cont_list.begin(); it != cont_list.end(); it++)
+                    {
+                        if ((*it).getCategory() != Categories::Dangerous && swap_id % 3 == 0) 
+                            break;
+                        swap_id++;
+                    }
+                    Container swap = (*this)[swap_id];
+                    cont_list.insert(curr, swap_id);
+                    delete_container(i+1);
+                    cont_list.insert(swap, i+1);
+                    delete_container(++swap_id);
+                }
             }
         }
     }
+
+    // void Train::safety() {
+    //     int need_to_add = -safe_cnt();
+    //     size_t first_d = -1, last_d = -1;
+    //     for (size_t i = 0; i < cont_list.size(); i++ ) {
+    //         if ((*this)[i].getCategory() == Categories::Dangerous) {
+    //             first_d = i;
+    //             break;
+    //         }
+    //     }
+    //     for (int i = cont_list.size() - 1; i >= 0; i--) {
+            
+    //         if ((*this)[i].getCategory() == Categories::Dangerous) {
+    //             last_d = i;
+    //             break;
+    //         }
+    //     }
+    //     if (first_d != last_d) {
+    //         size_t cnt_1 = 10;
+    //         for (size_t i = 0; i < cont_list.size(); i++)
+    //         {
+    //             if ((*this)[i].getCategory() == Categories::Dangerous) {
+    //                 while (cnt_1 < 2)
+    //                 {
+    //                     Container c;
+    //                     size_t safe_ptr = -1;
+    //                     if (need_to_add <= 0) {     //search for gap with >2 safe containers
+    //                         size_t cnt_2 = 0;
+    //                         for (size_t j = 0; j < cont_list.size(); j++)
+    //                         {
+    //                             if ((*this)[j].getCategory() != Categories::Dangerous) {
+    //                                 if (cnt_2 > 2 || j < first_d || j > last_d) {
+    //                                     safe_ptr = j;
+    //                                     break;
+    //                                 }
+    //                                 else
+    //                                     cnt_2++;
+    //                             }
+    //                             else
+    //                                 cnt_2 = 0;
+    //                         }
+    //                         c = (*this)[safe_ptr];
+    //                     }
+    //                     cont_list.insert(c, i);
+    //                     ++i;
+    //                     std::cout << "Size: " << cont_list.size() << std::endl;
+    //                     if (need_to_add > 0)
+    //                         need_to_add--;
+    //                     else {
+    //                         delete_container(safe_ptr);
+    //                         //cont_list.erase(safe_ptr);
+    //                     }
+    //                     cnt_1++;
+    //                 }
+    //                 cnt_1 = 0;
+    //             }
+    //             else    
+    //                 cnt_1++;
+    //         }
+    //     }
+    // }
 
     Train &operator >> (std::istream &is, Train &t) {
         double max_mass = getdouble(is);
