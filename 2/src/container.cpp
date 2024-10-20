@@ -49,16 +49,12 @@ namespace Prog2 {
         if (mass < 0)
             throw std::invalid_argument("Mass is less than 0.");
         this->mass = mass;
-        // if (mass < EPSILON)
-        //     this->volume = 0;
     }
 
     void Container::setVolume(const double volume) {
         if (volume < 0)
             throw std::invalid_argument("Volume is less than 0.");
         this->volume = volume;
-        // if (volume < EPSILON)
-        //     this->mass = 0;
     }
 
     void print_category(std::ostream &os, const Categories category) {
@@ -117,7 +113,6 @@ namespace Prog2 {
     }
 
     void operator >> (Container &from, Container &to) {
-        //from.overload_compare(to);
         overload_compare(from, to);
         to.mass += from.mass;
         to.volume += from.volume;
@@ -168,7 +163,6 @@ namespace Prog2 {
         else if (abs(overload_mass - this->mass) < EPSILON)
             *this >> to;
         else {
-            //this->overload_compare(to);
             overload_compare(*this, to);
             to.mass += overload_mass;
             double over_dens = this->density();
