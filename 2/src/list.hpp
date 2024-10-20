@@ -37,7 +37,7 @@ namespace Prog2 {
                         return *this;
                     }
 
-                    Iterator operator++(int) {        // Prefix increment
+                    Iterator operator++(int) {        // Postfix increment
                         Iterator temp = *this;
                         if (_current)
                             _current = _current->_next;
@@ -50,7 +50,7 @@ namespace Prog2 {
                         return *this;
                     }
 
-                    Iterator operator--(int) {        // Prefix decrement
+                    Iterator operator--(int) {        // Postfix decrement
                         Iterator temp = *this;
                         if (_current)
                             _current = _current->_prev;
@@ -65,22 +65,22 @@ namespace Prog2 {
                         return _current == other._current;
                     }
 
-                    Iterator& operator+=(int n) {        // Prefix increment
-                        for (size_t i = 0; i < n; ++i) {
+                    Iterator& operator+=(int n) {
+                        for (int i = 0; i < n; ++i) {
                             if (_current)
                                 _current = _current->_next;
                             else
-                                return nullptr;
+                                _current = nullptr;
                         }
                         return *this;
                     }
 
-                    Iterator& operator-=(int n) {        // Prefix increment
+                    Iterator& operator-=(int n) {
                         for (size_t i = 0; i < n; ++i) {
                             if (_current)
                                 _current = _current->_prev;
                             else
-                                return nullptr;
+                                _current = nullptr;
                         }
                         return *this;
                     }
@@ -174,7 +174,6 @@ namespace Prog2 {
             void clean();
             void push_back(T &value);
             size_t size() const {return _size; };
-            //T find(size_t index) const;
             void erase(size_t index);
             void insert(T &value, size_t index);
             List<T> &operator=(const List<T>& other);
@@ -208,20 +207,6 @@ namespace Prog2 {
         _size++;
     }
 
-    // template <typename T>
-    // void List<T>::push_back(const T &value) {
-    //     T &new_v = value;
-    //     Node *newN = new Node(new_v);
-    //     if (_head == nullptr)
-    //         _head = _tail = newN;
-    //     else {
-    //         _tail->_next = newN;
-    //         newN->_prev = _tail;
-    //         _tail = newN;
-    //     }
-    //     _size++;
-    // }
-
     template <typename T>
     List<T>::~List() {
         clean();
@@ -238,14 +223,6 @@ namespace Prog2 {
         _head = nullptr;
         _tail = nullptr;
     }
-
-    // template <typename T>
-    // T List<T>::find(size_t index) const {
-    //     Node *res = _head;
-    //     for (size_t i = 0; i < index; i++)
-    //         res = res->_next;
-    //     return res->_data;
-    // }
 
     template <class T>
     List<T>::Iterator List<T>::find(size_t index) const {
@@ -264,17 +241,21 @@ namespace Prog2 {
             (ptr->_prev)->_next = ptr->_next;
         if (ptr->_next != nullptr)
             (ptr->_next)->_prev = ptr->_prev;
-
+        
         if (ptr == _head)
             _head = _head->_next;
         if (ptr == _tail)
             _tail = _tail->_prev;
+        ptr->_next = nullptr;
+        ptr->_prev = nullptr;
         delete ptr;
         --_size;
     }
 
     template <typename T>
     void List<T>::insert(T &value, size_t index) {
+        if (index >= _size)
+            throw std::invalid_argument("Index out of bounds.\n");
         Node *ptr = _head;
         for (size_t i = 0; i < index; i++)
             ptr = ptr->_next;
@@ -283,19 +264,11 @@ namespace Prog2 {
         ins->_prev = ptr->_prev;
         if (ptr->_prev != nullptr)
             (ptr->_prev)->_next = ins;
+        else
+            _head = ins;
         ptr->_prev = ins;
         _size++;
     }
-
-    // template <typename T>
-    // T &List<T>::begin() const {
-    //     return _head->_data;
-    // }
-
-    // template <typename T>
-    // T &List<T>::end() const {
-    //     return _tail->_data;
-    // }
 
     template <typename T>
     List<T> &List<T>::operator=(const List<T>& other) {

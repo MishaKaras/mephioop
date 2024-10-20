@@ -115,49 +115,90 @@ TEST_CASE("Minimize") {
     t1.minimize();
     REQUIRE(t1.getTrainSize() == 2);
 }
-// TEST_CASE("Safety") {
-//     Train t;
-//     Container c1(100, 10);
-//     Container c2("a", 10, 50, Categories::Bulk);
-//     Container c3(100, 10);
-//     t += c1;
-//     t += c2;
-//     t += c3;
-//     t.safety();
-//     REQUIRE(t.getTrainSize() == 4);
-//     Train t2;
-//     Container c4("c", 10, 50, Categories::Bulk);
-//     Container c5("a", 10, 50, Categories::Bulk);
-//     Container c6("a", 10, 50, Categories::Bulk);
-//     t2 += c1;
-//     t2 += c2;
-//     t2 += c3;
-//     t2 += c4;
-//     t2 += c5;
-//     t2 += c6;
-//     t2.safety();
-//     REQUIRE(t2.getTrainSize() == 6);
-//     //std::cout << t2[2].getName() << std::endl;
-//     REQUIRE(t2[2].getName() == "c");
-// }
-TEST_CASE("Copy operator =") {
-    Train t1(500, 20);
+TEST_CASE("Safety") {
+    Train t;
     Container c1(100, 10);
-    t1 += c1;
-    
+    Container c2("a", 10, 50, Categories::Bulk);
+    Container c3(100, 10);
+    t += c1;
+    t += c2;
+    t += c3;
+    t.safety();
+    REQUIRE(t.getTrainSize() == 4);
+    REQUIRE(t[2].getCategory() == Categories::Empty);
     Train t2;
-    t2 = t1;
-    REQUIRE(t2.getMax_mass() == 500);
-    REQUIRE(t2.getTrainSize() == 1);
+    Container c4("c", 10, 50, Categories::Bulk);
+    Container c5("a", 10, 50, Categories::Bulk);
+    Container c6("a", 10, 50, Categories::Bulk);
+    t2 += c2;
+    t2 += c1;
+    t2 += c3;
+    t2 += c4;
+    t2 += c5;
+    t2 += c6;
+
+    t2.safety();
+    
+    REQUIRE(t2.getTrainSize() == 6);
+    REQUIRE(t2[2].getName() == "c");
+
+    Train t3;
+    t3 += c1;
+    t3 += c2;
+    t3 += c4;
+    t3 += c5;
+    t3 += c6;
+    t3 += c3;
+    Container c7("a", 10, 50, Categories::Bulk);
+    t3 += c7;
+    t3.safety();
+    REQUIRE(t3[3].getName() == "Unidentified");
 }
-TEST_CASE("Move operator =") {
-    Train t1(500, 20);
-    Container c1(100, 10);
-    t1 += c1;
-    
-    Train t2;
-    t2 = std::move(t1);
-    REQUIRE(t2.getMax_mass() == 500);
-    REQUIRE(t2.getTrainSize() == 1);
-    REQUIRE(t1.getTrainSize() == 0);
+TEST_CASE("Opertors") {
+    SECTION("[]") {
+        Train t;
+        Container c1(100, 10);
+        Container c2("a", 10, 50, Categories::Bulk);
+        Container c3("b", 10, 50, Categories::Bulk);
+        t += c1;
+        t += c2;
+        t += c3;
+        REQUIRE_THROWS(t[10]);
+    }
+    SECTION("Copy =") {
+        Train t1(500, 250);
+        Container c1("a", 1, 1, Categories::Bulk);
+        t1 += c1;
+        Train t2;
+        t2 = t1;
+        REQUIRE(t2.getMax_mass() == 500);
+    }
+    SECTION("Move =") {
+        Train t1(500, 250);
+        Container c1("a", 1, 1, Categories::Bulk);
+        t1 += c1;
+        Train t2;
+        t2 = std::move(t1);
+        REQUIRE(t2.getMax_mass() == 500);
+        REQUIRE(t1.getMax_mass() == 0);
+    }
+    SECTION(">>") {
+        std::string str = "1230\n123\n1\nabc\n0\n0\nEmpty\n";
+        std::istringstream iss(str);
+        Train t1;
+        iss >> t1;
+        REQUIRE(t1.getMax_mass() == 1230);
+    }
+    SECTION("<<") {
+        std::stringstream os;
+        Train t1(1234, 123);
+        Container c1("a", 100, 10, Categories::Bulk);
+        t1 += c1;
+        os << t1;
+        std::ostringstream oss;
+        oss << os.rdbuf();
+        REQUIRE(oss.str() == "1234\n123\n1\nName: a\nMass: 100\nVolume: 10\nCategory: Bulk\n");
+        os.str("");
+        oss.str("");
+    }
 }
