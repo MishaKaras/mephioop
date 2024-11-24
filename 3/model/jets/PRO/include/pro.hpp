@@ -2,18 +2,27 @@
 #define PRO_HPP
 #include "jet.hpp"
 namespace Model {
-    class Mask : public Jet {
+
+    class APRO {
         protected:
-            static constexpr size_t max_health = 700;
-            static constexpr size_t max_speed = 2500;
-            static constexpr size_t max_guns_cnt = 10;
-            static constexpr size_t max_rocket_launchers_cnt = 10;
-            size_t current_charges;
-            size_t max_charges;
-            double pro_probability;
+            // size_t current_charges;
+            // size_t max_charges;
+            std::pair<size_t, size_t> _charges; // current, max
+            double _pro_probability;
         public:
-            void usePro();
+            virtual void usePro() = 0;
+    };
+
+    class PRO : public Jet, public APRO {
+        protected:
+        public:
+            void usePro() override;
+            JetType getType() const override { return JetType::PRO; };
             void takeDamage(size_t damage) override;
+            [[nodiscard]] double getProbability() const {return _pro_probability; }
+            [[nodiscard]] size_t getMaxCharges() const {return _charges.second; }
+            [[nodiscard]] size_t getCurrentCharges() const {return _charges.first; }
+
     };
 }
 #endif

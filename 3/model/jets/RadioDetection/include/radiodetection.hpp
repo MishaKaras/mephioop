@@ -5,8 +5,8 @@
 namespace Model {
     class RadioDetection : public ARadio, public Jet {
         public:
-            void shootGun(Jet target) override;
-            void shootLauncher(Jet target) override;
+            bool shoot(WeaponType weapon, Jet &target) override;
+            JetType getType() const override { return JetType::RadioDetection; };
     };
 }
 #endif

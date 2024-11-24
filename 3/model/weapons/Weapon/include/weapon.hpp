@@ -1,0 +1,20 @@
+#ifndef WEAPON_HPP
+#define WEAPON_HPP
+#include <iostream>
+#include <memory>
+#include "jet.hpp"
+namespace Model {
+    class Weapon {
+        protected:
+            size_t _damage;
+            double _distance;
+            double _fire_speed;
+        public:
+            virtual bool shoot(std::shared_ptr<Jet> target) = 0;
+
+            [[nodiscard]] size_t getDamage() {return _damage; };
+            [[nodiscard]] double getDistance() {return _distance; };
+            [[nodiscard]] double getFireSpeed() {return _fire_speed; };
+    };
+}
+#endif

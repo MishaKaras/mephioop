@@ -1,0 +1,37 @@
+#ifndef UNIT_HPP
+#define UNIT_HPP
+#include "enums.hpp"
+#include "jet.hpp"
+#include <list>
+#include <memory>
+namespace Model {
+    class Unit {
+        protected:
+            Coordinate _coordinates;
+            std::list< std::shared_ptr<Jet> > _jets_list;
+            Shape _shape;
+        public:
+            bool addJet(std::shared_ptr<Jet> new_jet);
+            bool deleteJet(std::shared_ptr<Jet> delete_jet);
+            //bool deleteJet(size_t position);
+            double getDetectionRadius() const;
+            double getMaskRate() const;
+            size_t getJetsCount() const;
+            void reshape();
+
+            // Orders
+            void stay();
+            void move(Coordinate destination);
+            void attack_unit(std::shared_ptr<Unit> enemy_unit);
+            void attack_jet(std::shared_ptr<Unit> enemy_unit, std::shared_ptr<Jet> enemy_jet);
+            //void attack_jet(Unit &enemy_unit, size_t enemy_jet_position);
+            
+            
+            std::shared_ptr<Unit> join(std::shared_ptr<Unit> other_unit); // merge with other unit
+
+            [[nodiscard]] Coordinate getCoordinates() const {return _coordinates; };
+            [[nodiscard]] Shape getShape() const {return _shape; };
+
+    };
+}
+#endif

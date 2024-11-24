@@ -2,17 +2,22 @@
 #define REB_HPP
 #include "jet.hpp"
 namespace Model {
-    class Mask : public Jet {
+
+    class AREB {
         protected:
-            static constexpr size_t max_health = 700;
-            static constexpr size_t max_speed = 2500;
-            static constexpr size_t max_guns_cnt = 10;
-            static constexpr size_t max_rocket_launchers_cnt = 10;
-            double detection_supress_rate;
-            double mask__supress_rate;
-            double pro_supress_rate;
+            double _detection_supress_rate;
+            double _mask_supress_rate;
+            double _pro_supress_rate;
+    };
+
+    class REB : public Jet, public AREB {
+        protected:
         public:
-            
+            JetType getType() const override { return JetType::REB; };
+
+            [[nodiscard]] double getDetectionSupressRate() const {return _detection_supress_rate; };
+            [[nodiscard]] double getMaskSupressRate() const {return _mask_supress_rate; };
+            [[nodiscard]] double getPROSupressRate() const {return _pro_supress_rate; };
     };
 }
 #endif
