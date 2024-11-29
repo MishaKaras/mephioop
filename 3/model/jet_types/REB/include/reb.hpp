@@ -1,6 +1,6 @@
 #ifndef REB_HPP
 #define REB_HPP
-#include "jet.hpp"
+#include "model/Jet/include/jet.hpp"
 namespace Model {
 
     class AREB {

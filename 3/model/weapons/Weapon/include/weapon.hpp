@@ -3,6 +3,7 @@
 #include <iostream>
 #include <memory>
 #include "jet.hpp"
+#include "model/enums/include/enums.hpp"
 namespace Model {
     class Weapon {
         protected:
@@ -11,6 +12,7 @@ namespace Model {
             double _fire_speed;
         public:
             virtual bool shoot(std::shared_ptr<Jet> target) = 0;
+            [[nodiscard]] virtual WeaponType getType() const = 0;
 
             [[nodiscard]] size_t getDamage() {return _damage; };
             [[nodiscard]] double getDistance() {return _distance; };

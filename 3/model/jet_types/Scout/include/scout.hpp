@@ -2,7 +2,7 @@
 #define SCOUT_HPP
 #include "abstractradio.hpp"
 #include "abstractmask.hpp"
-#include "jet.hpp"
+#include "model/Jet/include/jet.hpp"
 namespace Model {
     class Scout : public ARadio, public AMask, public Jet {
         protected:

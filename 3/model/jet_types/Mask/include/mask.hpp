@@ -1,6 +1,6 @@
 #ifndef MASK_HPP
 #define MASK_HPP
-#include "jet.hpp"
+#include "model/Jet/include/jet.hpp"
 #include "abstractmask.hpp"
 namespace Model {
     class Mask : public Jet, public AMask {

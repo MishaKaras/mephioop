@@ -1,6 +1,6 @@
 #ifndef PRO_HPP
 #define PRO_HPP
-#include "jet.hpp"
+#include "model/Jet/include/jet.hpp"
 namespace Model {
 
     class APRO {

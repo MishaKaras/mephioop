@@ -1,7 +1,7 @@
 #ifndef UNIT_HPP
 #define UNIT_HPP
 #include "enums.hpp"
-#include "jet.hpp"
+#include "model/Jet/include/jet.hpp"
 #include <list>
 #include <memory>
 namespace Model {
@@ -27,7 +27,7 @@ namespace Model {
             //void attack_jet(Unit &enemy_unit, size_t enemy_jet_position);
             
             
-            std::shared_ptr<Unit> join(std::shared_ptr<Unit> other_unit); // merge with other unit
+            std::shared_ptr<Unit> merge(std::shared_ptr<Unit> other_unit); // merge with other unit
 
             [[nodiscard]] Coordinate getCoordinates() const {return _coordinates; };
             [[nodiscard]] Shape getShape() const {return _shape; };

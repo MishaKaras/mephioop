@@ -8,8 +8,8 @@ namespace Model {
     using std::string;
     class Mission {
         private:
-            Table first_team;
-            Table second_team;
+            std::unordered_map< string, std::shared_ptr<Unit> > first_team;
+            std::unordered_map< string, std::shared_ptr<Unit> > second_team;
         public:
             bool addUnit(Team team_number, std::shared_ptr<Unit> new_unit);
             bool deleteUnit(Team team_number, string unit_name);
