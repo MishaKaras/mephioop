@@ -11,7 +11,11 @@ namespace Model {
             double _distance;
             double _fire_speed;
         public:
-            virtual bool shoot(std::shared_ptr<Jet> target) = 0;
+            Weapon() : _damage(10), _distance(300), _fire_speed(2) {}
+            Weapon(size_t damage, double distance, double speed);
+
+            //virtual bool shoot(std::shared_ptr<Jet> target) = 0;
+            virtual bool shoot(Jet &target) = 0;
             [[nodiscard]] virtual WeaponType getType() const = 0;
 
             [[nodiscard]] size_t getDamage() {return _damage; };

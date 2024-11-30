@@ -6,7 +6,13 @@ namespace Model {
         private:
             std::pair<size_t, size_t> _ammo;
         public:
-            bool shoot(std::shared_ptr<Jet> target) override;
+            RocketLauncher() : Weapon(), _ammo({0, 0}) {}
+            //explicit RocketLauncher(size_t ammo) : Weapon(), _ammo({ammo, ammo}) {}
+            RocketLauncher(size_t damage, double distance, double speed, size_t ammo) : \
+            Weapon(damage, distance, speed), _ammo({ammo, ammo}) {}
+            
+            //bool shoot(std::shared_ptr<Jet> target) override;
+            bool shoot(Jet& target) override;
             WeaponType getType() const override {return WeaponType::RocketLauncher; }
 
             [[nodiscard]] size_t getCurrentAmmo() const { return _ammo.first; };
