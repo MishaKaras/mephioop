@@ -12,7 +12,7 @@ namespace Model {
             Weapon(damage, distance, speed), _ammo({ammo, ammo}) {}
             
             //bool shoot(std::shared_ptr<Jet> target) override;
-            bool shoot(Jet& target) override;
+            void shoot(Jet& target) override;
             WeaponType getType() const override {return WeaponType::RocketLauncher; }
 
             [[nodiscard]] size_t getCurrentAmmo() const { return _ammo.first; };

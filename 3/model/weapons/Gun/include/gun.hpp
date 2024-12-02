@@ -11,7 +11,7 @@ namespace Model {
             Gun(size_t damage, double chance, double distance, double speed);
 
             //bool shoot(std::shared_ptr<Jet> target) override;
-            bool shoot(Jet& target) override;
+            void shoot(Jet& target) override;
             WeaponType getType() const override {return WeaponType::Gun; }
 
             [[nodiscard]] double getHitChance() const {return _hit_chance; };

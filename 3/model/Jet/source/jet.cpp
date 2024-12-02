@@ -101,21 +101,32 @@ namespace Model {
         return *this;
     }
 
-    void Jet::takeDamage(size_t damage) {
+    bool /*void*/ Jet::takeDamage(size_t damage, WeaponType w_type) {
         _health.first = std::max((size_t)0, _health.first - damage);
         // Что-то надо сделать, если самолет уничтожен
     }
 
+    void Jet::takeDamage(std::shared_ptr<Weapon> damage_source) {           // Второй вариант реализации
+        if (damage_source != nullptr)
+            _health.first = std::max((size_t)0, _health.first - damage_source->getDamage());
+    }
+
     bool Jet::shoot(WeaponType weapon_type, Jet &target) {
+        if (_coordinates.distance(target._coordinates) > _detection_radius)
+            return false;
+        
         for (const auto &weapon : _weapons) {
             if (weapon->getType() == weapon_type) {
                 if (_coordinates.distance(target._coordinates) <= weapon->getDistance()) {
                     weapon->shoot(target);
                 }
-                else
-                    std::cout << "Target is out of range." << std::endl;
             }
         }
+        return true;
+    }
+
+    bool Jet::shoot(WeaponType weapon_type, Jet &target) {          // Второй вариант реализации
+        
     }
 
     void Jet::addWeapon(std::shared_ptr<Weapon> weapon) {
@@ -140,8 +151,8 @@ namespace Model {
         _weapons.push_back(weapon);
     }
 
-    double Jet::attackRadius() const {
-        double res = 0;
+    size_t Jet::attackRadius() const {
+        size_t res = 0;
         for (const auto &weapon : _weapons)
             res = std::min(res, weapon->getDistance());
         return res;

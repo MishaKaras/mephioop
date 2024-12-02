@@ -14,15 +14,21 @@ namespace Model {
     }
 
     //bool Gun::shoot(std::shared_ptr<Jet> target) {
-    bool Gun::shoot(Jet& target) {
-        double hit_probability = static_cast<double>(rand()) / RAND_MAX;
-        if (hit_probability <= _hit_chance) {
-            //std::cout << "Gun: Hitting target!" << std::endl;
-            target.takeDamage(_damage);
-            return true;
-        } else {
-            //std::cout << "Gun: Missed!" << std::endl;
-            return false;
+    void Gun::shoot(Jet& target) {
+        //double real_chance = (target.getType() == JetType::Mask) ? _hit_chance - dynamic_cast<> : 
+        for (size_t i = 0; i < _fire_speed; ++i) {
+            if (isHit(_hit_chance)) {
+                std::cout << "Gun: Hitting target!" << std::endl;
+                target.takeDamage(_damage, WeaponType::Gun);
+                //return true;
+            } else {
+                std::cout << "Gun: Missed!" << std::endl;
+                //return false;
+            }
         }
+    }
+
+    void Gun::shoot(Jet& target) {
+
     }
 }

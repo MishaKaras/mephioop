@@ -41,14 +41,19 @@ namespace Model {
             Jet &operator=(const Jet &other);
 
             [[nodiscard]] virtual JetType getType() const = 0;
-            virtual void takeDamage(size_t damage);
+
+            virtual /*void*/ bool takeDamage(size_t damage, WeaponType w_type);
+            virtual void takeDamage(std::shared_ptr<Weapon> damage_source);
+            
             // virtual void shootGun(Jet target) = 0;
             // virtual void shootLauncher(Jet target) = 0;
             virtual bool shoot(WeaponType weapon, Jet &target);
             virtual void addWeapon(std::shared_ptr<Weapon> weapon);
-            double attackRadius() const;
+            size_t attackRadius() const;
             virtual ~Jet() = default;
             
+            [[nodiscard]] virtual double enemyDetectionDecrease() { return 1; }
+            virtual bool isReachable(std::shared_ptr<Jet> source);
 
             [[nodiscard]] virtual double getDetectionRadius() const {return _detection_radius; };
             std::vector<std::shared_ptr<Weapon>> getWeaponList() const {return _weapons;};

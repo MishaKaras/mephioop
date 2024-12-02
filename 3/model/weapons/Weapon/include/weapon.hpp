@@ -5,22 +5,32 @@
 #include "jet.hpp"
 #include "model/enums/include/enums.hpp"
 namespace Model {
+
+    // class IWeapon {
+    //     public:
+    //         virtual bool shoot(Jet &target) = 0;
+    //         [[nodiscard]] virtual WeaponType getType() const = 0;
+    // };
+
     class Weapon {
         protected:
             size_t _damage;
-            double _distance;
-            double _fire_speed;
+            size_t _distance;
+            size_t /*double*/ _fire_speed;
         public:
             Weapon() : _damage(10), _distance(300), _fire_speed(2) {}
-            Weapon(size_t damage, double distance, double speed);
+            Weapon(size_t damage, size_t distance, size_t speed);
 
             //virtual bool shoot(std::shared_ptr<Jet> target) = 0;
-            virtual bool shoot(Jet &target) = 0;
+            virtual void shoot(Jet &target) = 0;
             [[nodiscard]] virtual WeaponType getType() const = 0;
+            //bool shoot(Jet &target) override;
+            //[[nodiscard]] WeaponType getType() const override;
+            bool isHit(double hitChance);
 
             [[nodiscard]] size_t getDamage() {return _damage; };
-            [[nodiscard]] double getDistance() {return _distance; };
-            [[nodiscard]] double getFireSpeed() {return _fire_speed; };
+            [[nodiscard]] size_t getDistance() {return _distance; };
+            [[nodiscard]] size_t /*double*/ getFireSpeed() {return _fire_speed; };
     };
 }
 #endif
