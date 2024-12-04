@@ -111,6 +111,12 @@ namespace Model {
             _health.first = std::max((size_t)0, _health.first - damage_source->getDamage());
     }
 
+
+    //bool Jet::isReachable(std::shared_ptr<Jet> source)
+    bool Jet::isReachable(Jet& source) {
+        
+    }
+
     bool Jet::shoot(WeaponType weapon_type, Jet &target) {
         if (_coordinates.distance(target._coordinates) > _detection_radius)
             return false;
@@ -123,10 +129,6 @@ namespace Model {
             }
         }
         return true;
-    }
-
-    bool Jet::shoot(WeaponType weapon_type, Jet &target) {          // Второй вариант реализации
-        
     }
 
     void Jet::addWeapon(std::shared_ptr<Weapon> weapon) {

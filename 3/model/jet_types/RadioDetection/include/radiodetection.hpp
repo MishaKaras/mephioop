@@ -24,7 +24,8 @@ namespace Model {
             ARadio(mask_rate) {}
 
             bool shoot(WeaponType weapon, Jet &target) override;
-            JetType getType() const override { return JetType::RadioDetection; };
+            JetType getType() const override { return JetType::RadioDetection; }
+            double enemyMaskDecrease() override { return _mask_decrease_rate; }
     };
 }
 #endif

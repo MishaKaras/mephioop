@@ -24,15 +24,15 @@ namespace Model {
             coords, \
             detection_radius), AMask(hit_chance_rate, detection_radius_decrease_rate) {}
 
-            double enemyDetectionDecrease() override { return _detection_decrease_rate; }
-
-            double getDetectionRadius() const override;
+            double enemyDetectionDecrease() override { return _detection_decrease_rate; }       // Показатель маскировки
+            double gunMissProbability() override { return _gun_miss_probability_rate; }                                  // Коэффициент увеличения вероятности промаха из пушки
+            
             bool takeDamage(size_t damage, WeaponType w_type) override;
             void takeDamage(std::shared_ptr<Weapon> damage_source) override;
             JetType getType() const override { return JetType::Mask; };
 
-            [[nodiscard]] double getIncreaseGunMissProbability() { return _gun_miss_probability_rate; }
-            [[nodiscard]] double getDetectionRadiusDecreaseRate() { return _detection_decrease_rate; }
+            //[[nodiscard]] double getIncreaseGunMissProbability() { return _gun_miss_probability_rate; }
+            //[[nodiscard]] double getDetectionRadiusDecreaseRate() { return _detection_decrease_rate; }
     };
 }
 #endif

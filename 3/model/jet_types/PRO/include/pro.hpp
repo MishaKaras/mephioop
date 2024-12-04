@@ -43,7 +43,7 @@ namespace Model {
             detection_radius), 
             APRO(charges, max_charges, probability) {}
 
-            bool usePro() override;
+            //bool usePro() override;
             JetType getType() const override { return JetType::PRO; };
             /*void*/ bool takeDamage(size_t damage, WeaponType w_type) override;
             [[nodiscard]] double getProbability() const {return _pro_probability; }

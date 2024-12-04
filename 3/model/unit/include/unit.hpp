@@ -11,8 +11,8 @@ namespace Model {
             std::list< std::shared_ptr<Jet> > _jets_list;
             Shape _shape;
         public:
-            bool addJet(std::shared_ptr<Jet> new_jet);
-            bool deleteJet(std::shared_ptr<Jet> delete_jet);
+            void addJet(std::shared_ptr<Jet> new_jet);
+            void deleteJet(std::shared_ptr<Jet> delete_jet);
             //bool deleteJet(size_t position);
             double getDetectionRadius() const;
             double getMaskRate() const;

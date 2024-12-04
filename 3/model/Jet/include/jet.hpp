@@ -52,8 +52,13 @@ namespace Model {
             size_t attackRadius() const;
             virtual ~Jet() = default;
             
-            [[nodiscard]] virtual double enemyDetectionDecrease() { return 1; }
+            [[nodiscard]] virtual double enemyDetectionDecrease() { return 1; }     // Показатель маскировки
+            [[nodiscard]] virtual double enemyMaskDecrease() { return 1; }          // Показатель игнорирования маскировки
+            [[nodiscard]] virtual double gunMissProbability() { return 1; }         // Коэффициент увеличения вероятности промаха из пушки
+            
+            
             virtual bool isReachable(std::shared_ptr<Jet> source);
+            virtual bool isReachable(Jet& source);
 
             [[nodiscard]] virtual double getDetectionRadius() const {return _detection_radius; };
             std::vector<std::shared_ptr<Weapon>> getWeaponList() const {return _weapons;};

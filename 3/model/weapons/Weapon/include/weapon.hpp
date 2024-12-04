@@ -15,10 +15,10 @@ namespace Model {
     class Weapon {
         protected:
             size_t _damage;
-            size_t _distance;
+            size_t _shoot_distance;
             size_t /*double*/ _fire_speed;
         public:
-            Weapon() : _damage(10), _distance(300), _fire_speed(2) {}
+            Weapon() : _damage(10), _shoot_distance(300), _fire_speed(2) {}
             Weapon(size_t damage, size_t distance, size_t speed);
 
             //virtual bool shoot(std::shared_ptr<Jet> target) = 0;
@@ -26,10 +26,11 @@ namespace Model {
             [[nodiscard]] virtual WeaponType getType() const = 0;
             //bool shoot(Jet &target) override;
             //[[nodiscard]] WeaponType getType() const override;
-            bool isHit(double hitChance);
+            
+            static bool isHit(double hitChance);
 
             [[nodiscard]] size_t getDamage() {return _damage; };
-            [[nodiscard]] size_t getDistance() {return _distance; };
+            [[nodiscard]] size_t getDistance() {return _shoot_distance; };
             [[nodiscard]] size_t /*double*/ getFireSpeed() {return _fire_speed; };
     };
 }
