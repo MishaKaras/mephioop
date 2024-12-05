@@ -4,7 +4,11 @@ namespace Model {
     void RocketLauncher::shoot(Jet& target) {
         if (_ammo.first > 0) {
             _ammo.first--; 
-            std::cout << "RocketLauncher: Firing at target!" << std::endl;
+            if (target.getType() == JetType::PRO) {
+                bool miss = isHit(target.proProbability()) && target.usePRO();
+                if (miss) 
+                    return ;
+            }
             target.takeDamage(_damage, WeaponType::RocketLauncher); 
             //return true;
         } else {

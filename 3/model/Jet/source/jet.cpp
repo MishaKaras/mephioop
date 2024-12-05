@@ -101,7 +101,12 @@ namespace Model {
         return *this;
     }
 
-    bool /*void*/ Jet::takeDamage(size_t damage, WeaponType w_type) {
+    void Jet::move(double delta_x, double delta_y) {
+        _coordinates.x += delta_x;
+        _coordinates.y += delta_y;
+    }
+
+    void /*bool*/ Jet::takeDamage(size_t damage, WeaponType w_type) {
         _health.first = std::max((size_t)0, _health.first - damage);
         // Что-то надо сделать, если самолет уничтожен
     }
@@ -114,11 +119,11 @@ namespace Model {
 
     //bool Jet::isReachable(std::shared_ptr<Jet> source)
     bool Jet::isReachable(Jet& source) {
-        
+        return ( _coordinates.distance(source._coordinates) <= source._detection_radius * enemyMask() / source.enemyMaskDecrease() );
     }
 
     bool Jet::shoot(WeaponType weapon_type, Jet &target) {
-        if (_coordinates.distance(target._coordinates) > _detection_radius)
+        if (!target.isReachable(*this))
             return false;
         
         for (const auto &weapon : _weapons) {

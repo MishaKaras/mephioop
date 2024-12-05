@@ -42,22 +42,26 @@ namespace Model {
 
             [[nodiscard]] virtual JetType getType() const = 0;
 
-            virtual /*void*/ bool takeDamage(size_t damage, WeaponType w_type);
+            virtual void /*bool*/ takeDamage(size_t damage, WeaponType w_type);
             virtual void takeDamage(std::shared_ptr<Weapon> damage_source);
             
-            // virtual void shootGun(Jet target) = 0;
-            // virtual void shootLauncher(Jet target) = 0;
             virtual bool shoot(WeaponType weapon, Jet &target);
             virtual void addWeapon(std::shared_ptr<Weapon> weapon);
             size_t attackRadius() const;
             virtual ~Jet() = default;
+
+            void move(double delta_x, double delta_y);
             
-            [[nodiscard]] virtual double enemyDetectionDecrease() { return 1; }     // Показатель маскировки
-            [[nodiscard]] virtual double enemyMaskDecrease() { return 1; }          // Показатель игнорирования маскировки
-            [[nodiscard]] virtual double gunMissProbability() { return 1; }         // Коэффициент увеличения вероятности промаха из пушки
+            [[nodiscard]] virtual double enemyMask() = 0;     // Показатель маскировки    (Для Mask)
+            [[nodiscard]] virtual double enemyMaskDecrease() = 0;          // Показатель игнорирования маскировки   (для радиообнаружения)
+            [[nodiscard]] virtual double gunMissProbability() = 0;         // Коэффициент увеличения вероятности промаха из пушки    (для Mask)
+            [[nodiscard]] virtual double enemyPRODercease() = 0;           // Уменьшение вероятности срабатывания ПРО    (для РЭБ)
+            [[nodiscard]] virtual double proProbability() = 0;             // Вероятность срабатывания ПРО    (для ПРО)
+            [[nodiscard]] virtual bool usePRO() = 0;
+            //[[nodiscard]] virtual size_t PROCharges() { return 0; }             // Количество зарядов ПРО    (для ПРО)
+
             
-            
-            virtual bool isReachable(std::shared_ptr<Jet> source);
+            //virtual bool isReachable(std::shared_ptr<Jet> source);
             virtual bool isReachable(Jet& source);
 
             [[nodiscard]] virtual double getDetectionRadius() const {return _detection_radius; };

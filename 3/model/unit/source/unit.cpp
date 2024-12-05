@@ -33,7 +33,7 @@ namespace Model {
     double Unit::getMaskRate() const {
         double res = 1.0;
         for (const auto &jet : _jets_list) {
-            res = std::min(res, jet->enemyDetectionDecrease());
+            res = std::min(res, jet->enemyMask());
         }
         return res;
     }
@@ -42,8 +42,17 @@ namespace Model {
         std::cout << "Keeping position." << std::endl;
     }
 
-    void Unit::move(Coordinates destination) {
-
+    void Unit::move(Coordinates &destination) {
+        if (destination.x == _coordinates.x && destination.y == _coordinates.y) {
+            stay();
+            return ;
+        }
+        double delta_x = destination.x - _coordinates.x;
+        double delta_y = destination.y - _coordinates.y;
+        _coordinates = std::move(destination);
+        for (const auto &jet : _jets_list) {
+            jet->move(delta_x, delta_y);
+        }
     }
 
     void Unit::attack_jet(std::shared_ptr<Unit> enemy_unit, std::shared_ptr<Jet> enemy_jet) {

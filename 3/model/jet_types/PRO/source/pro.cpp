@@ -1,18 +1,25 @@
 #include "model/jet_types/PRO/include/pro.hpp"
 
 namespace Model {
-    bool PRO::takeDamage(size_t damage, WeaponType w_type) {
-        if (w_type == WeaponType::RocketLauncher && _charges.first > 0) {
-            // bool success = usePro();
-            // if (success)
-            //     return false;
-            --_charges.first;
-            bool miss = Weapon::isHit(_pro_probability);
-            if (miss)
-                return false;
-        }
+    // void /*bool*/ PRO::takeDamage(size_t damage, WeaponType w_type) {
+    //     if (w_type == WeaponType::RocketLauncher && _charges.first > 0) {
+    //         // bool success = usePro();
+    //         // if (success)
+    //         //     return false;
+    //         --_charges.first;
+    //         bool miss = Weapon::isHit(_pro_probability);
+    //         if (miss)
+    //             return false;
+    //     }
         
-        _health.first = std::max((size_t)0, _health.first - damage);
+    //     _health.first = std::max((size_t)0, _health.first - damage);
+    //     return true;
+    // }
+
+    bool PRO::usePRO() {
+        if (_charges.first <= 0)
+            return false;
+        --_charges.first;
         return true;
     }
 

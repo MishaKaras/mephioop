@@ -21,7 +21,7 @@ namespace Model {
 
             // Orders
             void stay();
-            void move(Coordinates destination);
+            void move(Coordinates &destination);
             void attack_unit(std::shared_ptr<Unit> enemy_unit);
             void attack_jet(std::shared_ptr<Unit> enemy_unit, std::shared_ptr<Jet> enemy_jet);
             //void attack_jet(Unit &enemy_unit, size_t enemy_jet_position);
