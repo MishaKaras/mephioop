@@ -47,7 +47,7 @@ namespace Model {
             
             bool usePRO() override;
             double proProbability() override { return _pro_probability; }
-            double enemyMask() override { return 1; }
+            double maskRate() override { return 1; }
             double enemyMaskDecrease() override { return 1; } 
             double gunMissProbability() override { return 1; }
             double enemyPRODercease() override { return 1; }

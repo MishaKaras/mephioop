@@ -24,7 +24,7 @@ namespace Model {
             coords, \
             detection_radius), AMask(hit_chance_rate, detection_radius_decrease_rate) {}
 
-            double enemyMask() override { return _mask_rate; }       // Показатель маскировки
+            double maskRate() override { return _mask_rate; }       // Показатель маскировки
             double gunMissProbability() override { return _gun_miss_probability_rate; }      // Коэффициент увеличения вероятности промаха из пушки
             
             // bool takeDamage(size_t damage, WeaponType w_type) override;
@@ -33,6 +33,7 @@ namespace Model {
             double enemyMaskDecrease() override { return 1; } 
             double proProbability() override { return 0; } 
             double enemyPRODercease() override { return 1; }
+            double enemyRadioDercease() override { return 1; }
             //[[nodiscard]] double getIncreaseGunMissProbability() { return _gun_miss_probability_rate; }
             //[[nodiscard]] double getDetectionRadiusDecreaseRate() { return _detection_decrease_rate; }
     };

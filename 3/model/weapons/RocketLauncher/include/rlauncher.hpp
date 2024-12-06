@@ -14,6 +14,7 @@ namespace Model {
             //bool shoot(std::shared_ptr<Jet> target) override;
             void shoot(Jet& target) override;
             WeaponType getType() const override {return WeaponType::RocketLauncher; }
+            bool isEmpty() override { return _ammo.first <= 0; }
 
             [[nodiscard]] size_t getCurrentAmmo() const { return _ammo.first; };
             [[nodiscard]] size_t getMaxAmmo() const {return _ammo.second; };

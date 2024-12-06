@@ -106,7 +106,7 @@ namespace Model {
         _coordinates.y += delta_y;
     }
 
-    void /*bool*/ Jet::takeDamage(size_t damage, WeaponType w_type) {
+    void Jet::takeDamage(size_t damage/*, WeaponType w_type*/) {
         _health.first = std::max((size_t)0, _health.first - damage);
         // Что-то надо сделать, если самолет уничтожен
     }
@@ -119,7 +119,7 @@ namespace Model {
 
     //bool Jet::isReachable(std::shared_ptr<Jet> source)
     bool Jet::isReachable(Jet& source) {
-        return ( _coordinates.distance(source._coordinates) <= source._detection_radius * enemyMask() / source.enemyMaskDecrease() );
+        return ( _coordinates.distance(source._coordinates) <= source._detection_radius * maskRate() / source.enemyMaskDecrease() );
     }
 
     bool Jet::shoot(WeaponType weapon_type, Jet &target) {
@@ -129,7 +129,14 @@ namespace Model {
         for (const auto &weapon : _weapons) {
             if (weapon->getType() == weapon_type) {
                 if (_coordinates.distance(target._coordinates) <= weapon->getDistance()) {
-                    weapon->shoot(target);
+                    if ( weapon->getType() == WeaponType::RocketLauncher && !(weapon->isEmpty()) ) {
+                        weapon->shoot(target);
+                        bool missed = target.usePRO() && Weapon::isHit(target.proProbability() * enemyPRODercease());
+                        if (!missed)
+                            target.takeDamage(weapon->getDamage());
+                    } 
+                    else if (weapon->getType() == WeaponType::Gun)
+                        weapon->shoot(target);
                 }
             }
         }

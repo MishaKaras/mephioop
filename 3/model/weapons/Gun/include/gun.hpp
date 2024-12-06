@@ -13,6 +13,7 @@ namespace Model {
             //bool shoot(std::shared_ptr<Jet> target) override;
             void shoot(Jet& target) override;
             WeaponType getType() const override {return WeaponType::Gun; }
+            bool isEmpty() override { return false; }
 
             [[nodiscard]] double getHitChance() const {return _hit_chance; };
     };

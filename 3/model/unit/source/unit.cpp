@@ -9,7 +9,7 @@ namespace Model {
         _jets_list.push_back(new_jet);
     }
 
-    void Unit::deleteJet(std::shared_ptr<Jet> delete_jet) {
+    void Unit::deleteJet(const std::shared_ptr<Jet> &delete_jet) {
         if (delete_jet == nullptr)
             throw std::invalid_argument("Invalid jet pointer.");
 
@@ -19,6 +19,7 @@ namespace Model {
                 return ;
             }
         }
+        //_jets_list.erase(std::remove(_jets_list.begin(), _jets_list.end(), delete_jet), _jets_list.end());
         throw std::runtime_error("Jet has not been found.");
     }
 
@@ -33,9 +34,13 @@ namespace Model {
     double Unit::getMaskRate() const {
         double res = 1.0;
         for (const auto &jet : _jets_list) {
-            res = std::min(res, jet->enemyMask());
+            res = std::min(res, jet->maskRate());
         }
         return res;
+    }
+
+    bool Unit::isDestroyed() {
+        return std::all_of(_jets_list.begin(), _jets_list.end(), [](const std::shared_ptr<Jet>& fighter) { return fighter->isDestroyed(); });
     }
 
     void Unit::stay() {
@@ -55,7 +60,41 @@ namespace Model {
         }
     }
 
-    void Unit::attack_jet(std::shared_ptr<Unit> enemy_unit, std::shared_ptr<Jet> enemy_jet) {
+    void Unit::attack_jet(/*std::shared_ptr<Unit> enemy_unit, */std::shared_ptr<Jet> enemy_jet, WeaponType w_type) {
+        if (enemy_jet == nullptr)
+            throw std::invalid_argument("Invalid Jet pointer.");
+
+        for (auto &jet : _jets_list) {
+            if (!(jet->isDestroyed())) {
+                jet->shoot(w_type, *enemy_jet);
+            }
+        }
+    }
+
+    void Unit::attack_unit(std::shared_ptr<Unit> enemy_unit) {
+        if (enemy_unit == nullptr)
+            throw std::invalid_argument("Invalid enemy unit.");
         
+        for (auto &jet : _jets_list) {
+            if (jet->isDestroyed())
+                continue;
+            
+            std::shared_ptr<Jet> closestTarget = nullptr;
+            int minDist = INT_MAX;
+
+            for (auto& target : enemy_unit->getJetsList()) {
+                if (!target->isDestroyed()) {
+                    double dist = jet->getCoordinates().distance(target->getCoordinates());
+                    if (dist <= minDist) {
+                        closestTarget = target;
+                        minDist = dist;
+                    }
+                }
+            }
+
+            if (closestTarget) {
+                jet->shoot(WeaponType::Gun, *closestTarget);        // Что-то придумать с типом оружия для атаки
+            }
+        }
     }
 }

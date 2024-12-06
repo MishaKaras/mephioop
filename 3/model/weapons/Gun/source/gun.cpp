@@ -17,11 +17,9 @@ namespace Model {
     void Gun::shoot(Jet& target) {
             if (isHit(_hit_chance * target.gunMissProbability())) {
                 std::cout << "Gun: Hitting target!" << std::endl;
-                target.takeDamage(_damage, WeaponType::Gun);
-                //return true;
+                target.takeDamage(_damage/*, WeaponType::Gun*/);
             } else {
                 std::cout << "Gun: Missed!" << std::endl;
-                //return false;
             }
     }
 }

@@ -42,8 +42,9 @@ namespace Model {
 
             [[nodiscard]] virtual JetType getType() const = 0;
 
-            virtual void /*bool*/ takeDamage(size_t damage, WeaponType w_type);
-            virtual void takeDamage(std::shared_ptr<Weapon> damage_source);
+            void takeDamage(size_t damage/*, WeaponType w_type*/);
+            void takeDamage(std::shared_ptr<Weapon> damage_source);
+            bool isDestroyed() const { return _health.first <= 0; }
             
             virtual bool shoot(WeaponType weapon, Jet &target);
             virtual void addWeapon(std::shared_ptr<Weapon> weapon);
@@ -52,13 +53,15 @@ namespace Model {
 
             void move(double delta_x, double delta_y);
             
-            [[nodiscard]] virtual double enemyMask() = 0;     // Показатель маскировки    (Для Mask)
-            [[nodiscard]] virtual double enemyMaskDecrease() = 0;          // Показатель игнорирования маскировки   (для радиообнаружения)
+            [[nodiscard]] virtual double maskRate() = 0;     // Показатель маскировки    (Для Mask)
             [[nodiscard]] virtual double gunMissProbability() = 0;         // Коэффициент увеличения вероятности промаха из пушки    (для Mask)
+            
+            [[nodiscard]] virtual double enemyMaskDecrease() = 0;          // Показатель игнорирования маскировки   (для радиообнаружения и РЭБ)
             [[nodiscard]] virtual double enemyPRODercease() = 0;           // Уменьшение вероятности срабатывания ПРО    (для РЭБ)
+            [[nodiscard]] virtual double enemyRadioDercease() = 0;           // Уменьшение показателя радиообнаружения    (для РЭБ)
+            
             [[nodiscard]] virtual double proProbability() = 0;             // Вероятность срабатывания ПРО    (для ПРО)
-            [[nodiscard]] virtual bool usePRO() = 0;
-            //[[nodiscard]] virtual size_t PROCharges() { return 0; }             // Количество зарядов ПРО    (для ПРО)
+            [[nodiscard]] virtual bool usePRO() = 0;                       // Проверка возможности использования ПРО (для ПРО)
 
             
             //virtual bool isReachable(std::shared_ptr<Jet> source);
@@ -74,7 +77,7 @@ namespace Model {
             [[nodiscard]] size_t getMaxGunsAmount() const {return _guns_cnt.second; };
             [[nodiscard]] size_t getRocketLaunchersAmount() const {return _rocketlaunchers_cnt.first; };
             [[nodiscard]] size_t getMaxRocketLaunchersAmount() const {return _rocketlaunchers_cnt.second; };
-            
+            [[nodiscard]] const Coordinates& getCoordinates() const { return _coordinates; }
     };
     
 }

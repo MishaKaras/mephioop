@@ -24,6 +24,7 @@ namespace Model {
             //virtual bool shoot(std::shared_ptr<Jet> target) = 0;
             virtual void shoot(Jet &target) = 0;
             [[nodiscard]] virtual WeaponType getType() const = 0;
+            virtual bool isEmpty() = 0;
             //bool shoot(Jet &target) override;
             //[[nodiscard]] WeaponType getType() const override;
             

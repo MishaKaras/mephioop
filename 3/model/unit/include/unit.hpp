@@ -4,6 +4,8 @@
 #include "model/Jet/include/jet.hpp"
 #include <list>
 #include <memory>
+#include <algorithm>
+#include <climits>
 namespace Model {
     class Unit {
         protected:
@@ -12,18 +14,19 @@ namespace Model {
             Shape _shape;
         public:
             void addJet(std::shared_ptr<Jet> new_jet);
-            void deleteJet(std::shared_ptr<Jet> delete_jet);
+            void deleteJet(const std::shared_ptr<Jet> &delete_jet);
             //bool deleteJet(size_t position);
             double getDetectionRadius() const;
             double getMaskRate() const;
             size_t getJetsCount() const;
             void reshape();
+            bool isDestroyed();
 
             // Orders
             void stay();
             void move(Coordinates &destination);
             void attack_unit(std::shared_ptr<Unit> enemy_unit);
-            void attack_jet(std::shared_ptr<Unit> enemy_unit, std::shared_ptr<Jet> enemy_jet);
+            void attack_jet(/*std::shared_ptr<Unit> enemy_unit, */std::shared_ptr<Jet> enemy_jet, WeaponType w_type);
             //void attack_jet(Unit &enemy_unit, size_t enemy_jet_position);
             
             
@@ -31,6 +34,7 @@ namespace Model {
 
             [[nodiscard]] Coordinates getCoordinates() const {return _coordinates; };
             [[nodiscard]] Shape getShape() const {return _shape; };
+            [[nodiscard]] std::list< std::shared_ptr<Jet> > getJetsList() const { return _jets_list; }
 
     };
 }
