@@ -29,6 +29,7 @@ namespace Model {
             //[[nodiscard]] WeaponType getType() const override;
             
             static bool isHit(double hitChance);
+            static WeaponType randomWeaponType();
 
             [[nodiscard]] size_t getDamage() {return _damage; };
             [[nodiscard]] size_t getDistance() {return _shoot_distance; };

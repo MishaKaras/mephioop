@@ -4,6 +4,8 @@
 #include <vector>
 #include <memory>
 #include <utility>
+#include <unordered_map>
+#include "unit.hpp"
 #include "enums.hpp"
 #include "weapon.hpp"
 namespace Model {
@@ -16,18 +18,10 @@ namespace Model {
             double _detection_radius;
             std::vector<std::shared_ptr<Weapon>> _weapons;
             Coordinates _coordinates;
+            //std::shared_ptr<Jet> reb_teammate;
         public:
             Jet() : _health({100, 100}), _speed({0, 100}), _guns_cnt({0, 4}), _rocketlaunchers_cnt({0, 2}), _detection_radius(1000), _coordinates(Coordinates(0, 0)) {}
-            // Jet(size_t max_health, size_t max_speed, double detection_radius, size_t max_guns, size_t max_rockets);
             
-            // Jet(size_t max_health, size_t max_speed, double detection_radius, std::pair<size_t, size_t> guns_cnt, std::pair<size_t, size_t> rockets_cnt, std::vector<std::shared_ptr<Weapon>> weapons);
-            
-            // Jet(size_t max_health, \
-            //     size_t max_speed, \
-            //     double detect_radius, \
-            //     size_t guns_cnt, size_t max_guns_cnt, \
-            //     size_t rockets_cnt, size_t max_rockets_cnt, \
-            //     std::vector<std::shared_ptr<Weapon>> weapons);      // Конструктор с заданием всеми параметрами в виде отдельных переменных типа size_t
             
             Jet(size_t health, size_t max_health, \
             size_t speed, size_t max_speed, \
@@ -46,13 +40,17 @@ namespace Model {
             void takeDamage(std::shared_ptr<Weapon> damage_source);
             bool isDestroyed() const { return _health.first <= 0; }
             
-            virtual bool shoot(WeaponType weapon, Jet &target);
+            /*virtual*/ bool shoot(/*WeaponType weapon, */Jet &target);
             virtual void addWeapon(std::shared_ptr<Weapon> weapon);
             size_t attackRadius() const;
             virtual ~Jet() = default;
 
             void move(double delta_x, double delta_y);
             
+            // virtual double real_maskRate(const std::unordered_map<std::string, std::shared_ptr<Unit>>& unit_list) = 0;      // Подумать над ссылкой на Unit
+            // virtual double real_radioDetection() = 0; 
+            // virtual double real_proProbability() = 0;
+
             [[nodiscard]] virtual double maskRate() = 0;     // Показатель маскировки    (Для Mask)
             [[nodiscard]] virtual double gunMissProbability() = 0;         // Коэффициент увеличения вероятности промаха из пушки    (для Mask)
             

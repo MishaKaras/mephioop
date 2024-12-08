@@ -122,10 +122,11 @@ namespace Model {
         return ( _coordinates.distance(source._coordinates) <= source._detection_radius * maskRate() / source.enemyMaskDecrease() );
     }
 
-    bool Jet::shoot(WeaponType weapon_type, Jet &target) {
+    bool Jet::shoot(/*WeaponType weapon_type, */Jet &target) {
         if (!target.isReachable(*this))
             return false;
         
+        WeaponType weapon_type = Weapon::randomWeaponType();
         for (const auto &weapon : _weapons) {
             if (weapon->getType() == weapon_type) {
                 if (_coordinates.distance(target._coordinates) <= weapon->getDistance()) {

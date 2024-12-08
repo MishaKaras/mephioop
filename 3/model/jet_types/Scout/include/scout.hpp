@@ -10,12 +10,12 @@ namespace Model {
         public:
             JetType getType() const override { return JetType::Scout; };
             bool usePRO() override { return false; }
-            double enemyMask() override { return _mask_rate; }
+            double maskRate() override { return _mask_rate; }
             double enemyMaskDecrease() override { return _mask_decrease_rate; } 
             double gunMissProbability() override { return _gun_miss_probability_rate; }
             double proProbability() override { return 0; }
             double enemyPRODercease() override { return 0; }
-            bool shoot(WeaponType weapon, Jet &target) override;
+            // bool shoot(WeaponType weapon, Jet &target) override;
     };
 }
 #endif

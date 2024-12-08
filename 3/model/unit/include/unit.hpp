@@ -18,9 +18,11 @@ namespace Model {
             //bool deleteJet(size_t position);
             double getDetectionRadius() const;
             double getMaskRate() const;
-            size_t getJetsCount() const;
+            unsigned short getJetsCount() const;
+            unsigned short getAliveJetsCount() const;
             void reshape();
             bool isDestroyed();
+            void updateSkills(std::shared_ptr<Jet> new_jet);
 
             // Orders
             void stay();

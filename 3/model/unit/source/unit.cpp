@@ -7,20 +7,41 @@ namespace Model {
         if (_jets_list.size() == 4)
             throw std::runtime_error("Unit is full.");
         _jets_list.push_back(new_jet);
+        
+        if (new_jet->getType() == JetType::REB)
+            updateSkills(new_jet);
+    }
+
+    void Unit::updateSkills(std::shared_ptr<Jet> new_jet) {
+        for (auto &jet : _jets_list) {
+            if (jet == new_jet || jet->getCoordinates().distance(new_jet->getCoordinates()) > new_jet->getDetectionRadius())
+                continue;
+
+            
+        }
     }
 
     void Unit::deleteJet(const std::shared_ptr<Jet> &delete_jet) {
         if (delete_jet == nullptr)
             throw std::invalid_argument("Invalid jet pointer.");
 
-        for (auto it = _jets_list.begin(); it != _jets_list.end(); ++it) {
-            if (*it == delete_jet) {
-                _jets_list.erase(it);
-                return ;
-            }
-        }
-        //_jets_list.erase(std::remove(_jets_list.begin(), _jets_list.end(), delete_jet), _jets_list.end());
-        throw std::runtime_error("Jet has not been found.");
+        _jets_list.erase(std::remove(_jets_list.begin(), _jets_list.end(), delete_jet), _jets_list.end());
+
+        // for (auto it = _jets_list.begin(); it != _jets_list.end(); ++it) {
+        //     if (*it == delete_jet) {
+        //         _jets_list.erase(it);
+        //         return ;
+        //     }
+        // }
+        // throw std::runtime_error("Jet has not been found.");
+    }
+
+    unsigned short Unit::getJetsCount() const {
+        return _jets_list.size();
+    }
+
+    unsigned short Unit::getAliveJetsCount() const {
+        return std::count_if(_jets_list.begin(), _jets_list.end(), [](const std::shared_ptr<Jet>& jet) { return !jet->isDestroyed(); } );
     }
 
     double Unit::getDetectionRadius() const {
@@ -29,6 +50,7 @@ namespace Model {
             res = std::max(res, jet->getDetectionRadius());
         }
         return res;
+        //return std::max(_jets_list.begin(), _jets_list.end(), [](const std::shared_ptr<Jet>& jet) { return jet->getDetectionRadius(); } );
     }
 
     double Unit::getMaskRate() const {
@@ -66,7 +88,7 @@ namespace Model {
 
         for (auto &jet : _jets_list) {
             if (!(jet->isDestroyed())) {
-                jet->shoot(w_type, *enemy_jet);
+                jet->shoot(*enemy_jet);
             }
         }
     }
@@ -93,7 +115,7 @@ namespace Model {
             }
 
             if (closestTarget) {
-                jet->shoot(WeaponType::Gun, *closestTarget);        // Что-то придумать с типом оружия для атаки
+                jet->shoot(*closestTarget);        // Что-то придумать с типом оружия для атаки
             }
         }
     }

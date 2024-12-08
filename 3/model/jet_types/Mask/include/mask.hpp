@@ -36,6 +36,8 @@ namespace Model {
             double enemyRadioDercease() override { return 1; }
             //[[nodiscard]] double getIncreaseGunMissProbability() { return _gun_miss_probability_rate; }
             //[[nodiscard]] double getDetectionRadiusDecreaseRate() { return _detection_decrease_rate; }
+    
+            //double real_maskRate(const std::unordered_map<std::string, std::shared_ptr<Unit>>& unit_list) override;     // Показатель маскировки с учетом воздействия РЭБ
     };
 }
 #endif

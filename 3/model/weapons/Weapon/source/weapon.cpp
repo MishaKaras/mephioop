@@ -11,6 +11,16 @@ namespace Model {
         _fire_speed = speed;
     }
 
+    WeaponType Weapon::randomWeaponType() {
+        // Инициализируем генератор случайных чисел
+        std::random_device rd;  // Получаем случайное число от устройства
+        std::mt19937 gen(rd()); // Инициализируем генератор
+        std::uniform_int_distribution<> dis(1, 2); // Определяем диапазон
+
+        // Возвращаем случайное целое число в заданном диапазоне
+        return static_cast<WeaponType>(dis(gen));
+    }
+
     bool Weapon::isHit(double hitChance) {
         if (hitChance < 0.0 || hitChance > 1.0) {
             throw std::invalid_argument("Вероятность попадания должна быть в диапазоне от 0 до 1");

@@ -54,6 +54,7 @@ namespace Model {
             JetType getType() const override { return JetType::PRO; };
             //void /*bool*/ takeDamage(size_t damage, WeaponType w_type) override;
             [[nodiscard]] double getProbability() const {return _pro_probability; }
+            void setProProbability(const double new_prob);
             [[nodiscard]] size_t getMaxCharges() const {return _charges.second; }
             [[nodiscard]] size_t getCurrentCharges() const {return _charges.first; }
             //double realProbability(std::unordered_map<std::string, Unit> enemy_units) const;

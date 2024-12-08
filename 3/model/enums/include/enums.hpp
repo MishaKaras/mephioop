@@ -28,7 +28,7 @@ namespace Model {
     };
 
     enum class WeaponType {
-        Gun, 
+        Gun = 1, 
         RocketLauncher
     };
 
