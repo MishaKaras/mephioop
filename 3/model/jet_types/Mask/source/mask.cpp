@@ -4,20 +4,20 @@
 
 namespace Model {
 
-    // double Mask::real_maskRate(const std::unordered_map<std::string, std::shared_ptr<Unit>>& unit_list) {
-    //     double max_decrease_coef = 1;
-    //     for (const auto &unit_pair : unit_list) {
-    //         for (const auto &enemy : unit_pair.second->getJetsList()) {
-    //             if (enemy->isDestroyed() || enemy->getType() != JetType::REB)
-    //                 continue;
+    double Mask::real_maskRate(const std::unordered_map<std::string, std::shared_ptr<Unit>>& unit_list) {
+        double max_decrease_coef = 1;
+        for (const auto &unit_pair : unit_list) {
+            for (const auto &enemy : unit_pair.second->getJetsList()) {
+                if (enemy->isDestroyed() || enemy->getType() != JetType::REB)
+                    continue;
                 
-    //             if (_coordinates.distance(enemy->getCoordinates()) - enemy->getDetectionRadius() < EPSYLON) {
-    //                 max_decrease_coef = std::min(max_decrease_coef, enemy->enemyMaskDecrease());
-    //             }
-    //         }
-    //     }
-    //     return _mask_rate * max_decrease_coef;
-    // }
+                if (_coordinates.distance(enemy->getCoordinates()) - enemy->getDetectionRadius() < EPSYLON) {
+                    max_decrease_coef = std::min(max_decrease_coef, enemy->enemyMaskDecrease());
+                }
+            }
+        }
+        return _mask_rate * max_decrease_coef;
+    }
 
     // void Mask::takeDamage(std::shared_ptr<Weapon> damage_source) {      // Второй вариант реализации
     //     if (damage_source->getType() == WeaponType::Gun) {

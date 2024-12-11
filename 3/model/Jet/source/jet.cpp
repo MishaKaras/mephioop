@@ -12,7 +12,7 @@ namespace Model {
     double detection_radius) {
         if (health > max_health || max_health == 0 || health == 0)
             throw std::invalid_argument("Invalid health.");
-        if (speed > max_speed || max_speed == 0)
+        if (speed > max_speed || max_speed < EPSYLON || speed < 0)
             throw std::invalid_argument("Invalid speed.");
         if (guns_cnt > max_guns || rocketlaunchers_cnt > max_rocketlaunchers)
             throw std::invalid_argument("Invalid weapons cnt.");
@@ -27,6 +27,7 @@ namespace Model {
         _coordinates = std::move(coords);
         if (!weapons.empty())
             _weapons = std::move(weapons);
+        _debuff = 1;
     }
 
     // Jet::Jet(size_t max_health, size_t max_speed, double detection_radius, size_t max_guns, size_t max_rockets) {
@@ -85,7 +86,8 @@ namespace Model {
           _guns_cnt(other._guns_cnt),
           _rocketlaunchers_cnt(other._rocketlaunchers_cnt),
           _detection_radius(other._detection_radius),
-          _weapons(other._weapons)
+          _weapons(other._weapons),
+          _debuff(other._debuff)
     { }
 
     Jet & Jet::operator=(const Jet& other) {
@@ -98,6 +100,7 @@ namespace Model {
         _rocketlaunchers_cnt = other._rocketlaunchers_cnt;
         _detection_radius = other._detection_radius;
         _weapons = other._weapons;
+        _debuff = other._debuff;
         return *this;
     }
 

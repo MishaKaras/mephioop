@@ -12,6 +12,7 @@ namespace Model {
             Coordinates _coordinates;
             std::list< std::shared_ptr<Jet> > _jets_list;
             Shape _shape;
+            Coordinates _target_coordinates;
         public:
             void addJet(std::shared_ptr<Jet> new_jet);
             void deleteJet(const std::shared_ptr<Jet> &delete_jet);
@@ -20,10 +21,10 @@ namespace Model {
             double getMaskRate() const;
             unsigned short getJetsCount() const;
             unsigned short getAliveJetsCount() const;
-            void reshape();
             bool isDestroyed();
             void updateSkills(std::shared_ptr<Jet> new_jet);
-
+            double getSpeed();
+            void update(double delta_time); // Изменяет координаты каждого самолета
             // Orders
             void stay();
             void move(Coordinates &destination);

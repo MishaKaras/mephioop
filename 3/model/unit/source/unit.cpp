@@ -1,6 +1,28 @@
 #include "model/unit/include/unit.hpp"
 
 namespace Model {
+    
+    void Unit::update(double delta_time) {
+        double unit_speed = getSpeed();
+
+        double dx = _target_coordinates.x - _coordinates.x;
+        double dy = _target_coordinates.y - _coordinates.y;
+        double distance = _target_coordinates.distance(_coordinates);
+
+        double max_distance = unit_speed * delta_time;
+
+        double move_ratio = std::min(1.0, max_distance / distance);
+        double move_x = dx * move_ratio;
+        double move_y = dy * move_ratio;
+
+        _coordinates.x += move_x;
+        _coordinates.y += move_y;
+
+        for (auto &jet : _jets_list)
+            jet->move(move_x, move_y);
+    }
+    
+    
     void Unit::addJet(std::shared_ptr<Jet> new_jet) {
         if (new_jet == nullptr)
             throw std::invalid_argument("Invalid jet pointer.");
@@ -12,13 +34,20 @@ namespace Model {
             updateSkills(new_jet);
     }
 
-    void Unit::updateSkills(std::shared_ptr<Jet> new_jet) {
-        for (auto &jet : _jets_list) {
-            if (jet == new_jet || jet->getCoordinates().distance(new_jet->getCoordinates()) > new_jet->getDetectionRadius())
-                continue;
+    // void Unit::updateSkills(std::shared_ptr<Jet> new_jet) {
+    //     for (auto &jet : _jets_list) {
+    //         if (jet == new_jet || jet->getCoordinates().distance(new_jet->getCoordinates()) > new_jet->getDetectionRadius())
+    //             continue;
 
             
-        }
+    //     }
+    // }
+
+    double Unit::getSpeed() {
+        double res = std::numeric_limits<double>::max();
+        for (const auto &jet : _jets_list) 
+            res = std::min(res, jet->getSpeed());
+        return res;
     }
 
     void Unit::deleteJet(const std::shared_ptr<Jet> &delete_jet) {
@@ -70,16 +99,20 @@ namespace Model {
     }
 
     void Unit::move(Coordinates &destination) {
-        if (destination.x == _coordinates.x && destination.y == _coordinates.y) {
-            stay();
-            return ;
-        }
-        double delta_x = destination.x - _coordinates.x;
-        double delta_y = destination.y - _coordinates.y;
-        _coordinates = std::move(destination);
-        for (const auto &jet : _jets_list) {
-            jet->move(delta_x, delta_y);
-        }
+        // if (destination.x == _coordinates.x && destination.y == _coordinates.y) {
+        //     stay();
+        //     return ;
+        // }
+        // double delta_x = destination.x - _coordinates.x;
+        // double delta_y = destination.y - _coordinates.y;
+        // _coordinates = std::move(destination);
+        // for (const auto &jet : _jets_list) {
+        //     jet->move(delta_x, delta_y);
+        // }
+
+        _target_coordinates.x = destination.x;
+        _target_coordinates.y = destination.y;
+        //_target_coordinates = std::move(destination);
     }
 
     void Unit::attack_jet(/*std::shared_ptr<Unit> enemy_unit, */std::shared_ptr<Jet> enemy_jet, WeaponType w_type) {
