@@ -109,7 +109,13 @@ namespace Model {
         _coordinates.y += delta_y;
     }
 
-    void Jet::takeDamage(size_t damage/*, WeaponType w_type*/) {
+    void Jet::setDebuff(double new_debuff) {
+        if (new_debuff < EPSYLON || new_debuff - 1 > EPSYLON)
+            throw std::invalid_argument("Invalid debuff.");
+        _debuff = new_debuff;
+    }
+
+    void Jet::takeDamage(size_t damage) {
         _health.first = std::max((size_t)0, _health.first - damage);
         // Что-то надо сделать, если самолет уничтожен
     }
@@ -125,7 +131,7 @@ namespace Model {
         return ( _coordinates.distance(source._coordinates) <= source._detection_radius * maskRate() / source.enemyMaskDecrease() );
     }
 
-    bool Jet::shoot(/*WeaponType weapon_type, */Jet &target) {
+    bool Jet::shoot(Jet &target) {
         if (!target.isReachable(*this))
             return false;
         

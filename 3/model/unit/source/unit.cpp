@@ -29,9 +29,6 @@ namespace Model {
         if (_jets_list.size() == 4)
             throw std::runtime_error("Unit is full.");
         _jets_list.push_back(new_jet);
-        
-        if (new_jet->getType() == JetType::REB)
-            updateSkills(new_jet);
     }
 
     // void Unit::updateSkills(std::shared_ptr<Jet> new_jet) {
@@ -44,10 +41,21 @@ namespace Model {
     // }
 
     double Unit::getSpeed() {
-        double res = std::numeric_limits<double>::max();
-        for (const auto &jet : _jets_list) 
-            res = std::min(res, jet->getSpeed());
-        return res;
+        // double res = std::numeric_limits<double>::max();
+        // for (const auto &jet : _jets_list) 
+        //     res = std::min(res, jet->getSpeed());
+        // return res;
+
+        if (_jets_list.empty() || isDestroyed()) {
+            return 0.0; // Возвращаем 0, если список пуст
+        }
+
+        auto minSpeedJet = std::min_element(_jets_list.begin(), _jets_list.end(),
+        [](const auto& lhs, const auto& rhs) {
+            return lhs->getSpeed() < rhs->getSpeed();
+        });
+
+        return (*minSpeedJet)->getSpeed();
     }
 
     void Unit::deleteJet(const std::shared_ptr<Jet> &delete_jet) {
@@ -55,14 +63,6 @@ namespace Model {
             throw std::invalid_argument("Invalid jet pointer.");
 
         _jets_list.erase(std::remove(_jets_list.begin(), _jets_list.end(), delete_jet), _jets_list.end());
-
-        // for (auto it = _jets_list.begin(); it != _jets_list.end(); ++it) {
-        //     if (*it == delete_jet) {
-        //         _jets_list.erase(it);
-        //         return ;
-        //     }
-        // }
-        // throw std::runtime_error("Jet has not been found.");
     }
 
     unsigned short Unit::getJetsCount() const {
@@ -74,12 +74,22 @@ namespace Model {
     }
 
     double Unit::getDetectionRadius() const {
-        double res = 0;
-        for (const auto &jet : _jets_list) {
-            res = std::max(res, jet->getDetectionRadius());
+        // double res = 0;
+        // for (const auto &jet : _jets_list) {
+        //     res = std::max(res, jet->getDetectionRadius());
+        // }
+        // return res;
+        
+        if (_jets_list.empty() || isDestroyed()) {
+            return 0.0; // Возвращаем 0, если список пуст
         }
-        return res;
-        //return std::max(_jets_list.begin(), _jets_list.end(), [](const std::shared_ptr<Jet>& jet) { return jet->getDetectionRadius(); } );
+
+        auto maxRadiusJet = std::max_element(_jets_list.begin(), _jets_list.end(),
+        [](const auto& lhs, const auto& rhs) {
+            return lhs->getDetectionRadius() < rhs->getDetectionRadius();
+        });
+
+        return (*maxRadiusJet)->getDetectionRadius();
     }
 
     double Unit::getMaskRate() const {
@@ -90,7 +100,7 @@ namespace Model {
         return res;
     }
 
-    bool Unit::isDestroyed() {
+    bool Unit::isDestroyed() const {
         return std::all_of(_jets_list.begin(), _jets_list.end(), [](const std::shared_ptr<Jet>& fighter) { return fighter->isDestroyed(); });
     }
 
@@ -99,20 +109,9 @@ namespace Model {
     }
 
     void Unit::move(Coordinates &destination) {
-        // if (destination.x == _coordinates.x && destination.y == _coordinates.y) {
-        //     stay();
-        //     return ;
-        // }
-        // double delta_x = destination.x - _coordinates.x;
-        // double delta_y = destination.y - _coordinates.y;
-        // _coordinates = std::move(destination);
-        // for (const auto &jet : _jets_list) {
-        //     jet->move(delta_x, delta_y);
-        // }
-
-        _target_coordinates.x = destination.x;
-        _target_coordinates.y = destination.y;
-        //_target_coordinates = std::move(destination);
+        // _target_coordinates.x = destination.x;
+        // _target_coordinates.y = destination.y;
+        _target_coordinates = destination;
     }
 
     void Unit::attack_jet(/*std::shared_ptr<Unit> enemy_unit, */std::shared_ptr<Jet> enemy_jet, WeaponType w_type) {
@@ -148,7 +147,7 @@ namespace Model {
             }
 
             if (closestTarget) {
-                jet->shoot(*closestTarget);        // Что-то придумать с типом оружия для атаки
+                jet->shoot(*closestTarget);
             }
         }
     }

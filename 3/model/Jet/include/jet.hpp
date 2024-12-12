@@ -18,7 +18,6 @@ namespace Model {
             double _detection_radius;
             std::vector<std::shared_ptr<Weapon>> _weapons;
             Coordinates _coordinates;
-            //std::shared_ptr<Jet> reb_teammate;
             double _debuff;
         public:
             Jet() : _health({100, 100}), _speed({0, 100}), _guns_cnt({0, 4}), _rocketlaunchers_cnt({0, 2}), _detection_radius(1000), _coordinates(Coordinates(0, 0)), _debuff(1) {}
@@ -63,9 +62,14 @@ namespace Model {
             [[nodiscard]] virtual bool usePRO() = 0;                       // Проверка возможности использования ПРО (для ПРО)
 
             
+
+            
             //virtual bool isReachable(std::shared_ptr<Jet> source);
             virtual bool isReachable(Jet& source);
 
+            [[nodiscard]] double getDebuff() {return _debuff; }
+            void setDebuff(double new_debuff);
+            
             [[nodiscard]] virtual double getDetectionRadius() const {return _detection_radius; };
             std::vector<std::shared_ptr<Weapon>> getWeaponList() const {return _weapons;};
             [[nodiscard]] size_t getHealth() const {return _health.first; };

@@ -26,7 +26,7 @@ namespace Model {
             JetType getType() const override { return JetType::RadioDetection; }
             bool usePRO() override { return false; }
             double maskRate() override { return 1; }
-            double enemyMaskDecrease() override { return _mask_decrease_rate; }
+            double enemyMaskDecrease() override { return _mask_decrease_rate / _debuff; }
             double gunMissProbability() override { return 1; }
             double proProbability() override { return 0; }
             double enemyPRODercease() override { return 1; }

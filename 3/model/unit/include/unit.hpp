@@ -21,8 +21,8 @@ namespace Model {
             double getMaskRate() const;
             unsigned short getJetsCount() const;
             unsigned short getAliveJetsCount() const;
-            bool isDestroyed();
-            void updateSkills(std::shared_ptr<Jet> new_jet);
+            bool isDestroyed() const;
+            //void updateSkills(std::shared_ptr<Jet> new_jet);
             double getSpeed();
             void update(double delta_time); // Изменяет координаты каждого самолета
             // Orders

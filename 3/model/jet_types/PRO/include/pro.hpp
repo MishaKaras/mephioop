@@ -46,7 +46,7 @@ namespace Model {
             APRO(charges, max_charges, probability) {}
             
             bool usePRO() override;
-            double proProbability() override { return _pro_probability; }
+            double proProbability() override { return _pro_probability * _debuff; }
             double maskRate() override { return 1; }
             double enemyMaskDecrease() override { return 1; } 
             double gunMissProbability() override { return 1; }
