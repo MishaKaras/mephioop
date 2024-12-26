@@ -1,14 +1,15 @@
-#include "model/weapons/Weapon/include/weapon.hpp"
+#include "../include/weapon.hpp"
 #include <random>
 
 namespace Model {
-    Weapon::Weapon(size_t damage, size_t distance, size_t speed) {
+    Weapon::Weapon(size_t damage, size_t distance, size_t speed, WeaponType type) {
         if (!distance || !speed || !damage)
             throw std::invalid_argument("Parametres must be more than 0.");
 
         _damage = damage;
         _shoot_distance = distance;
         _fire_speed = speed;
+        _type = type;
     }
 
     WeaponType Weapon::randomWeaponType() {

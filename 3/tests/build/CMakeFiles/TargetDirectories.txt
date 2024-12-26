@@ -1,0 +1,5 @@
+/home/miklegor/oop2024/3/tests/build/CMakeFiles/table.dir
+/home/miklegor/oop2024/3/tests/build/CMakeFiles/table_tests.dir
+/home/miklegor/oop2024/3/tests/build/CMakeFiles/model_tests.dir
+/home/miklegor/oop2024/3/tests/build/CMakeFiles/edit_cache.dir
+/home/miklegor/oop2024/3/tests/build/CMakeFiles/rebuild_cache.dir

@@ -1,6 +1,7 @@
 #ifndef GUN_HPP
 #define GUN_HPP
-#include"model/weapons/Weapon/include/weapon.hpp"
+//#include "../../Weapon/include/weapon.hpp"
+#include <weapon.hpp>
 namespace Model {
     class Gun : public Weapon {
         private:
@@ -10,9 +11,9 @@ namespace Model {
             explicit Gun(double chance);
             Gun(size_t damage, double chance, double distance, double speed);
 
-            //bool shoot(std::shared_ptr<Jet> target) override;
-            void shoot(Jet& target) override;
-            WeaponType getType() const override {return WeaponType::Gun; }
+            //void shoot(std::shared_ptr<Jet> target) override;
+            bool shoot(double miss_probability_rate) override;
+            //WeaponType getType() const override {return WeaponType::Gun; }
             bool isEmpty() override { return false; }
 
             [[nodiscard]] double getHitChance() const {return _hit_chance; };

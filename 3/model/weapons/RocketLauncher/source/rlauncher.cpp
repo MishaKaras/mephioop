@@ -1,18 +1,16 @@
-#include "model/weapons/RocketLauncher/include/rlauncher.hpp"
+//#include "model/weapons/RocketLauncher/include/rlauncher.hpp"
+#include <rlauncher.hpp>
 namespace Model {
-    //bool RocketLauncher::shoot(std::shared_ptr<Jet> target) {
-    void RocketLauncher::shoot(Jet& target) {
-        if (_ammo.first > 0) {
-            _ammo.first--;
-            // if (target.getType() == JetType::PRO) {
-            //     bool miss = isHit(target.proProbability()) && target.usePRO();
-            //     if (miss) 
-            //         return ;
-            // }
-            // target.takeDamage(_damage/*, WeaponType::RocketLauncher*/); 
-        } else {
-            std::cout << "RocketLauncher: No ammo left!" << std::endl;
-        }
 
+    bool RocketLauncher::shoot(double miss_probability_rate) {
+        //_ammo.first--;
+        if (_ammo.first == 0)
+            return false;
+        else {
+            _ammo.first--;
+            return isHit(1 - miss_probability_rate);
+        }
+        // _ammo.first = (_ammo.first == 0) ? 0 : _ammo.first - 1;
+        // return (_ammo.first == 0) ? false : isHit(1 - miss_probability_rate);
     }
 }

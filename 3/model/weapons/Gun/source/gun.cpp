@@ -1,4 +1,5 @@
-#include "model/weapons/Gun/include/gun.hpp"
+//#include "model/weapons/Gun/include/gun.hpp"
+#include <gun.hpp>
 
 namespace Model {
     Gun::Gun(double chance) : Weapon() {
@@ -7,19 +8,22 @@ namespace Model {
         _hit_chance = chance;
     }
 
-    Gun::Gun(size_t damage, double chance, double distance, double speed) : Weapon(damage, distance, speed) {
+    Gun::Gun(size_t damage, double chance, double distance, double speed) : Weapon(damage, distance, speed, WeaponType::Gun) {
         if (chance < 0 || chance > 1)
             throw std::invalid_argument("Invalid hit chance.");
         _hit_chance = chance;
     }
 
-    //bool Gun::shoot(std::shared_ptr<Jet> target) {
-    void Gun::shoot(Jet& target) {
-            if (isHit(_hit_chance * target.gunMissProbability())) {
-                std::cout << "Gun: Hitting target!" << std::endl;
-                target.takeDamage(_damage/*, WeaponType::Gun*/);
-            } else {
-                std::cout << "Gun: Missed!" << std::endl;
-            }
+    // void Gun::shoot(std::shared_ptr<Jet> target) {
+    //         if (isHit(_hit_chance * target->gunMissProbability())) {
+    //             std::cout << "Gun: Hitting target!" << std::endl;
+    //             target->takeDamage(_damage);
+    //         } else {
+    //             std::cout << "Gun: Missed!" << std::endl;
+    //         }
+    // }
+
+    bool Gun::shoot(double miss_probability_rate) {
+        return isHit(_hit_chance * miss_probability_rate);
     }
 }

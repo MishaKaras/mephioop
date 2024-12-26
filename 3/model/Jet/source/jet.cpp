@@ -1,4 +1,4 @@
-#include "model/Jet/include/jet.hpp"
+#include "../include/jet.hpp"
 
 namespace Model {
 
@@ -9,10 +9,11 @@ namespace Model {
     size_t guns_cnt, size_t rocketlaunchers_cnt, \
     std::vector<std::shared_ptr<Weapon>> weapons, \
     Coordinates coords, \
-    double detection_radius) {
+    double detection_radius,
+    JetType type) {
         if (health > max_health || max_health == 0 || health == 0)
             throw std::invalid_argument("Invalid health.");
-        if (speed > max_speed || max_speed < EPSYLON || speed < 0)
+        if (speed > max_speed || max_speed < EPSYLON)
             throw std::invalid_argument("Invalid speed.");
         if (guns_cnt > max_guns || rocketlaunchers_cnt > max_rocketlaunchers)
             throw std::invalid_argument("Invalid weapons cnt.");
@@ -28,66 +29,18 @@ namespace Model {
         if (!weapons.empty())
             _weapons = std::move(weapons);
         _debuff = 1;
+        _type = type;
     }
 
-    // Jet::Jet(size_t max_health, size_t max_speed, double detection_radius, size_t max_guns, size_t max_rockets) {
-    //     if (!max_health || !max_speed)
-    //         throw std::invalid_argument("Max health and max speed cannot be 0.");
-    //     if (detection_radius < 0)
-    //         throw std::invalid_argument("Detection radius cannot be less than 0.");
-    //     _health = {max_health, max_health};
-    //     _speed = {0, max_speed};
-    //     _detection_radius = detection_radius;
-    //     _guns_cnt = {0, max_guns};
-    //     _rocketlaunchers_cnt = {0, max_rockets};
-    // }
-
-    // Jet::Jet(size_t max_health, size_t max_speed, \
-    // double detection_radius, \
-    // std::pair<size_t, size_t> guns_cnt, \
-    // std::pair<size_t, size_t> rockets_cnt, \
-    // std::vector<std::shared_ptr<Weapon>> weapons) {
-    //     if (!max_health || !max_speed)
-    //         throw std::invalid_argument("Max health and max speed cannot be 0.");
-    //     if (detection_radius < 0)
-    //         throw std::invalid_argument("Detection radius cannot be less than 0.");
-
-    //     _health = {max_health, max_health};
-    //     _speed = {0, max_speed};
-    //     _detection_radius = detection_radius;
-    //     _guns_cnt = guns_cnt;
-    //     _rocketlaunchers_cnt = rockets_cnt;
-    //     _weapons = std::move(weapons);
-    // }
-
-    // Jet::Jet(size_t max_health, \
-    // size_t max_speed, \
-    // double detection_radius, \
-    // size_t guns_cnt, size_t max_guns_cnt, \
-    // size_t rockets_cnt, size_t max_rockets_cnt, \
-    // std::vector<std::shared_ptr<Weapon>> weapons) {
-    //     if (!max_health || !max_speed)
-    //         throw std::invalid_argument("Max health and max speed cannot be 0.");
-    //     if (detection_radius < 0)
-    //         throw std::invalid_argument("Detection radius cannot be less than 0.");
-
-    //     _health = {max_health, max_health};
-    //     _speed = {0, max_speed};
-    //     _detection_radius = detection_radius;
-
-    //     _guns_cnt = {guns_cnt, max_guns_cnt};
-    //     _rocketlaunchers_cnt = {rockets_cnt, max_guns_cnt};
-    //     _weapons = std::move(weapons);
-    // }
-
-    Jet::Jet(const Jet& other)
+    Jet::Jet(Jet& other)
         : _health(other._health),
           _speed(other._speed),
           _guns_cnt(other._guns_cnt),
           _rocketlaunchers_cnt(other._rocketlaunchers_cnt),
           _detection_radius(other._detection_radius),
           _weapons(other._weapons),
-          _debuff(other._debuff)
+          _debuff(other._debuff),
+          _type(other._type)
     { }
 
     Jet & Jet::operator=(const Jet& other) {
@@ -101,12 +54,30 @@ namespace Model {
         _detection_radius = other._detection_radius;
         _weapons = other._weapons;
         _debuff = other._debuff;
+        _type = other._type;
         return *this;
     }
 
     void Jet::move(double delta_x, double delta_y) {
         _coordinates.x += delta_x;
         _coordinates.y += delta_y;
+    }
+
+    void Jet::setCoordinates(double new_x, double new_y) {
+        _coordinates.x = new_x;
+        _coordinates.y = new_y;
+    }
+
+    void Jet::setHealth(double new_health) {
+        if (new_health > _health.second || new_health < 0)
+            throw std::invalid_argument("Incorrect health.");
+        _health.first = new_health;
+    }
+
+    void Jet::setSpeed(double new_speed) {
+        if (new_speed > _speed.second || new_speed < 0)
+            throw std::invalid_argument("Incorrect speed.");
+        _speed.first = new_speed;
     }
 
     void Jet::setDebuff(double new_debuff) {
@@ -120,37 +91,55 @@ namespace Model {
         // Что-то надо сделать, если самолет уничтожен
     }
 
-    void Jet::takeDamage(std::shared_ptr<Weapon> damage_source) {           // Второй вариант реализации
-        if (damage_source != nullptr)
-            _health.first = std::max((size_t)0, _health.first - damage_source->getDamage());
-    }
 
-
-    //bool Jet::isReachable(std::shared_ptr<Jet> source)
+    //bool Jet::isReachable(std::shared_ptr<Jet> source) {
     bool Jet::isReachable(Jet& source) {
         return ( _coordinates.distance(source._coordinates) <= source._detection_radius * maskRate() / source.enemyMaskDecrease() );
+    
     }
 
-    bool Jet::shoot(Jet &target) {
-        if (!target.isReachable(*this))
-            return false;
+    void Jet::shoot(std::shared_ptr<Jet> target) {
+    //bool Jet::shoot(Jet &target) {
+        if (!target->isReachable(*this))
+            return ;
         
         WeaponType weapon_type = Weapon::randomWeaponType();
         for (const auto &weapon : _weapons) {
             if (weapon->getType() == weapon_type) {
-                if (_coordinates.distance(target._coordinates) <= weapon->getDistance()) {
-                    if ( weapon->getType() == WeaponType::RocketLauncher && !(weapon->isEmpty()) ) {
-                        weapon->shoot(target);
-                        bool missed = target.usePRO() && Weapon::isHit(target.proProbability() * enemyPRODercease());
-                        if (!missed)
-                            target.takeDamage(weapon->getDamage());
-                    } 
-                    else if (weapon->getType() == WeaponType::Gun)
-                        weapon->shoot(target);
+                if (_coordinates.distance(target->_coordinates) <= weapon->getDistance()) {
+                    // if ( weapon->getType() == WeaponType::RocketLauncher && !(weapon->isEmpty()) ) {
+                    //     weapon->shoot(target);
+                    //     bool missed = target->usePRO() && Weapon::isHit(target->proProbability() * enemyPRODercease());
+                    //     if (!missed)
+                    //         target->takeDamage(weapon->getDamage());
+                    // } 
+                    // else if (weapon->getType() == WeaponType::Gun)
+                    //     weapon->shoot(target);
+
+
+                    double miss_probability_rate = 1;
+                    switch (weapon_type)
+                    {
+                    case WeaponType::Gun:
+                        miss_probability_rate = target->gunMissProbability();
+                        break;
+                    
+                    case WeaponType::RocketLauncher:
+                        if (!weapon->isEmpty()) {
+                            if (target->usePRO()) {
+                                miss_probability_rate = target->proProbability() * enemyPRODercease();
+                            }
+                            else
+                                miss_probability_rate = 0;
+                        }
+                        break;
+                    }
+                    bool on_target = weapon->shoot(miss_probability_rate);
+                    if (on_target)
+                        target->takeDamage(weapon->getDamage());
                 }
             }
         }
-        return true;
     }
 
     void Jet::addWeapon(std::shared_ptr<Weapon> weapon) {

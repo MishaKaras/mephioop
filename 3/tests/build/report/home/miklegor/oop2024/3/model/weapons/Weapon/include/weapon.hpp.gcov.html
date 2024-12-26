@@ -1,0 +1,110 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - gcd.info - /home/miklegor/oop2024/3/model/weapons/Weapon/include/weapon.hpp</title>
+  <link rel="stylesheet" type="text/css" href="../../../../../../../../gcov.css">
+</head>
+
+<body>
+
+  <table width="100%" border=0 cellspacing=0 cellpadding=0>
+    <tr><td class="title">LCOV - code coverage report</td></tr>
+    <tr><td class="ruler"><img src="../../../../../../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+    <tr>
+      <td width="100%">
+        <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="35%" class="headerValue"><a href="../../../../../../../../index.html">top level</a> - <a href="index.html">home/miklegor/oop2024/3/model/weapons/Weapon/include</a> - weapon.hpp<span style="font-size: 80%;"> (source / <a href="weapon.hpp.func-sort-c.html">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="15%"></td>
+            <td width="10%" class="headerCovTableHead">Hit</td>
+            <td width="10%" class="headerCovTableHead">Total</td>
+            <td width="15%" class="headerCovTableHead">Coverage</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">gcd.info</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntry">4</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntryMed">80.0 %</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Date:</td>
+            <td class="headerValue">2024-12-27 02:35:54</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntry">4</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntryMed">80.0 %</td>
+          </tr>
+          <tr><td><img src="../../../../../../../../glass.png" width=3 height=3 alt=""></td></tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr><td class="ruler"><img src="../../../../../../../../glass.png" width=3 height=3 alt=""></td></tr>
+  </table>
+
+  <table cellpadding=0 cellspacing=0 border=0>
+    <tr>
+      <td><br></td>
+    </tr>
+    <tr>
+      <td>
+<pre class="sourceHeading">          Line data    Source code</pre>
+<pre class="source">
+<a name="1"><span class="lineNum">       1 </span>            : #ifndef WEAPON_HPP</a>
+<a name="2"><span class="lineNum">       2 </span>            : #define WEAPON_HPP</a>
+<a name="3"><span class="lineNum">       3 </span>            : #include &lt;iostream&gt;</a>
+<a name="4"><span class="lineNum">       4 </span>            : #include &lt;memory&gt;</a>
+<a name="5"><span class="lineNum">       5 </span>            : //#include &quot;../../../Jet/include/jet.hpp&quot;</a>
+<a name="6"><span class="lineNum">       6 </span>            : //#include &quot;../../../enums/include/enums.hpp&quot;</a>
+<a name="7"><span class="lineNum">       7 </span>            : #include &lt;enums.hpp&gt;</a>
+<a name="8"><span class="lineNum">       8 </span>            : </a>
+<a name="9"><span class="lineNum">       9 </span>            : namespace Model {</a>
+<a name="10"><span class="lineNum">      10 </span>            : </a>
+<a name="11"><span class="lineNum">      11 </span>            :     class Weapon {</a>
+<a name="12"><span class="lineNum">      12 </span>            :         protected:</a>
+<a name="13"><span class="lineNum">      13 </span>            :             size_t _damage;</a>
+<a name="14"><span class="lineNum">      14 </span>            :             size_t _shoot_distance;</a>
+<a name="15"><span class="lineNum">      15 </span>            :             size_t _fire_speed;</a>
+<a name="16"><span class="lineNum">      16 </span>            :             WeaponType _type;</a>
+<a name="17"><span class="lineNum">      17 </span>            :         public:</a>
+<a name="18"><span class="lineNum">      18 </span><span class="lineNoCov">          0 :             Weapon() : _damage(10), _shoot_distance(300), _fire_speed(2), _type(WeaponType::Empty) {}</span></a>
+<a name="19"><span class="lineNum">      19 </span>            :             Weapon(size_t damage, size_t distance, size_t speed, WeaponType type);</a>
+<a name="20"><span class="lineNum">      20 </span>            : </a>
+<a name="21"><span class="lineNum">      21 </span>            :             virtual bool shoot(double miss_probability_rate) = 0;</a>
+<a name="22"><span class="lineNum">      22 </span>            :             //[[nodiscard]] virtual WeaponType getType() const = 0;</a>
+<a name="23"><span class="lineNum">      23 </span><span class="lineCov">          1 :             [[nodiscard]] WeaponType getType() { return _type; }</span></a>
+<a name="24"><span class="lineNum">      24 </span>            :             virtual bool isEmpty() = 0;</a>
+<a name="25"><span class="lineNum">      25 </span>            :             </a>
+<a name="26"><span class="lineNum">      26 </span>            :             static bool isHit(double hitChance);</a>
+<a name="27"><span class="lineNum">      27 </span>            :             static WeaponType randomWeaponType();</a>
+<a name="28"><span class="lineNum">      28 </span>            : </a>
+<a name="29"><span class="lineNum">      29 </span><span class="lineCov">          1 :             [[nodiscard]] size_t getDamage() {return _damage; };</span></a>
+<a name="30"><span class="lineNum">      30 </span><span class="lineCov">          1 :             [[nodiscard]] size_t getDistance() {return _shoot_distance; };</span></a>
+<a name="31"><span class="lineNum">      31 </span><span class="lineCov">          1 :             [[nodiscard]] size_t getFireSpeed() {return _fire_speed; };</span></a>
+<a name="32"><span class="lineNum">      32 </span>            :     };</a>
+<a name="33"><span class="lineNum">      33 </span>            : }</a>
+<a name="34"><span class="lineNum">      34 </span>            : #endif</a>
+</pre>
+      </td>
+    </tr>
+  </table>
+  <br>
+
+  <table width="100%" border=0 cellspacing=0 cellpadding=0>
+    <tr><td class="ruler"><img src="../../../../../../../../glass.png" width=3 height=3 alt=""></td></tr>
+    <tr><td class="versionInfo">Generated by: <a href="http://ltp.sourceforge.net/coverage/lcov.php" target="_parent">LCOV version 1.14</a></td></tr>
+  </table>
+  <br>
+
+</body>
+</html>

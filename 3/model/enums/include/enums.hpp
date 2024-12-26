@@ -24,16 +24,18 @@ namespace Model {
         PRO, 
         REB, 
         RadioDetection, 
-        Scout
+        Scout,
+        Empty
     };
 
     enum class WeaponType {
         Gun = 1, 
-        RocketLauncher
+        RocketLauncher,
+        Empty
     };
 
     enum class Team {
-        First,
+        First = 1,
         Second
     };
 

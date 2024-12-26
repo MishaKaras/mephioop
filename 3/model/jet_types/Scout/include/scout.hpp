@@ -8,7 +8,7 @@ namespace Model {
         protected:
             
         public:
-            JetType getType() const override { return JetType::Scout; };
+            JetType getType() const override { return JetType::Scout; }
             bool usePRO() override { return false; }
             double maskRate() override { return _mask_rate / _debuff; }
             double enemyMaskDecrease() override { return _mask_decrease_rate / _debuff; } 
