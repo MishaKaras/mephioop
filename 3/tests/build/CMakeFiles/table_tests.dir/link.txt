@@ -1,1 +1,0 @@
-/usr/bin/c++  -g -Wall -Wextra -g -fprofile-arcs -ftest-coverage --coverage CMakeFiles/table_tests.dir/tabletests.cpp.o CMakeFiles/table_tests.dir/home/miklegor/oop2024/3/model/table/source/table.cpp.o -o table_tests  libtable.a 
