@@ -1,16 +1,49 @@
-#include "model/mission/include/mission.hpp"
+#include <mission.hpp>
 
 namespace Model {
+
+    Mission::Mission() : _first_team(), _second_team(), _first_rebs(), _second_rebs() {}
+
+    Mission::Mission(const Table<std::string, std::shared_ptr<Unit>>& first_team,
+                    const Table<std::string, std::shared_ptr<Unit>>& second_team) : _first_team(first_team), _second_team(second_team)
+    {
+        // Инициализация векторов REB для первой команды
+        for (const auto& [unit_name, unit_ptr] : _first_team) {
+            for (auto& jet : unit_ptr->getJetsList()) {
+                if (jet->getType() == JetType::REB)
+                    _first_rebs.push_back(std::dynamic_pointer_cast<REB>(jet));
+            }
+        }
+
+        // Инициализация векторов REB для второй команды
+        for (const auto& [unit_name, unit_ptr] : _second_team) {
+            for (auto& jet : unit_ptr->getJetsList()) {
+                if (jet->getType() == JetType::REB)
+                    _second_rebs.push_back(std::dynamic_pointer_cast<REB>(jet));
+            }
+        }
+    }
+
+    // size_t Mission::aliveUnitsCount(Team t_number) {
+    //     auto &team = getTeam(t_number);
+
+    // }
 
     void Mission::addUnit(Team team_number, const string& unit_name, std::shared_ptr<Unit> new_unit) {
         if (new_unit == nullptr)
             throw std::invalid_argument("Invalid new unit.");
         auto& team = getTeam(team_number);
 
-        if (team.find(unit_name) != team.end())
-            throw std::invalid_argument("Unit with this name already exists.");
-        //team[unit_name] = new_unit;
+        // if (team.find(unit_name) != team.end())
+        //     throw std::invalid_argument("Unit with this name already exists.");
         team.add(unit_name, new_unit);
+
+        // Добавляем новые РЭБ в вектор
+        auto& rebs = getRebs(team_number);
+        for (auto jet : new_unit->getJetsList()) {
+            if (jet->getType() == JetType::REB)
+                rebs.push_back(std::dynamic_pointer_cast<REB>(jet));
+        }
     }
 
     //Model::Table<std::string, std::shared_ptr<Model::Unit>>::Iterator Mission::deleteUnit(Team team_number, string unit_name) {
@@ -19,18 +52,26 @@ namespace Model {
         auto it = team.find(unit_name);
         if (it == team.end())
             throw std::invalid_argument("There is no unit with this name.");
+        
+        // Удаляем РЭБ из вектора
+        auto& rebs = getRebs(team_number);
+        for (auto jet : it->second->getJetsList()) {
+            if (jet->getType() != JetType::REB)
+                continue;
+            auto reb_it = std::find(rebs.begin(), rebs.end(), std::dynamic_pointer_cast<REB>(jet));
+            if (reb_it != rebs.end())
+                rebs.erase(reb_it);
+        }
         auto new_it = team.erase(it);
-        //return new_it;
     }
     
     void Mission::addJet(Team team_number, std::shared_ptr<Jet> new_jet, string unit_name) {
-        auto& team = (team_number == Team::First) ? _first_team : _second_team;
+        auto& team = getTeam(team_number);
 
         auto it = team.find(unit_name);
         if (it == team.end()) {
             auto new_unit = std::make_shared<Unit>(); // Создаем новое звено
-            new_unit->addJet(new_jet);                // Добавляем самолет в звено
-            //team[unit_name] = new_unit;               
+            new_unit->addJet(new_jet);                // Добавляем самолет в звено               
             team.add(unit_name, new_unit);            // Добавляем звено в команду
         }
         else
@@ -121,13 +162,13 @@ namespace Model {
         }
 
         // Очистка мертвых самолетов класса РЭБ
-        for (auto rebIt = rebs.begin(); rebIt != rebs.end(); ) {
-            if ((*rebIt)->isDestroyed()) {
-                rebIt = rebs.erase(rebIt); // Удаляем мертвые самолеты РЭБ
-            } else {
-                ++rebIt;
-            }
-        }
+        // for (auto rebIt = rebs.begin(); rebIt != rebs.end(); ) {
+        //     if ((*rebIt)->isDestroyed()) {
+        //         rebIt = rebs.erase(rebIt); // Удаляем мертвые самолеты РЭБ
+        //     } else {
+        //         ++rebIt;
+        //     }
+        // }
     }
 
 
@@ -152,16 +193,20 @@ namespace Model {
                     }
                 }
                 unit->setEnemyTarget(new_target);
-                Coordinates new_target_coordinates = new_target->getCoordinates();
-                unit->move(new_target_coordinates);
+                if (team_number == Team::First && new_target != nullptr) {
+                    Coordinates new_target_coordinates = new_target->getCoordinates();
+                    unit->move(new_target_coordinates);
+                }
+                else
+                    unit->stay();
             }
         }
     }
 
     void Mission::update(double delta_time) {
         // Удаляем мертвые самолеты и звенья
-        removeDeadJets(Team::First);
-        removeDeadJets(Team::Second);
+        // removeDeadJets(Team::First);
+        // removeDeadJets(Team::Second);
 
         // Обновляем дебаффы от РЭБ
         updateDebuffs(Team::First);
@@ -180,5 +225,9 @@ namespace Model {
             auto &unit = it->second;
             unit->update(delta_time);
         }
+
+        // Удаляем мертвые самолеты и звенья
+        removeDeadJets(Team::First);
+        removeDeadJets(Team::Second);
     }
 }

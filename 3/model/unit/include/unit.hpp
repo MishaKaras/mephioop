@@ -1,7 +1,7 @@
 #ifndef UNIT_HPP
 #define UNIT_HPP
-#include "../../enums/include/enums.hpp"
-#include "../../Jet/include/jet.hpp"
+#include "enums.hpp"
+#include "jet.hpp"
 #include <list>
 #include <memory>
 #include <algorithm>

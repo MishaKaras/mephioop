@@ -1,4 +1,4 @@
-#include "model/jet_types/PRO/include/pro.hpp"
+#include <pro.hpp>
 
 namespace Model {
 

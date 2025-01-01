@@ -1,13 +1,13 @@
 #ifndef REB_HPP
 #define REB_HPP
-#include "model/Jet/include/jet.hpp"
+#include <jet.hpp>
 namespace Model {
 
     class AREB {
         protected:
             double _reb_rate;
         public:
-            AREB() : _reb_rate(1) {}
+            AREB() : _reb_rate(0.7) {}
 
             explicit AREB(double rate) {
                 if (rate < 0 || rate - 1 > EPSYLON)
@@ -19,7 +19,7 @@ namespace Model {
     class REB : public Jet, public AREB {
         protected:
         public:
-            REB() : Jet(), AREB() {}
+            REB() : Jet(), AREB() { _type = JetType::REB; }
 
             REB(size_t health, size_t max_health, \
                  size_t speed, size_t max_speed, \
@@ -36,17 +36,25 @@ namespace Model {
             guns_cnt, rocketlaunchers_cnt, \
             weapons, \
             coords, \
-            detection_radius), AREB(reb_rate) {}
+            detection_radius,
+            JetType::REB), AREB(reb_rate) {}
 
-            JetType getType() const override { return JetType::REB; };
+            // JetType getType() const override { return JetType::REB; };
             bool usePRO() override { return false; }
             double maskRate() override { return 1; }
             double enemyMaskDecrease() override { return _reb_rate; } 
             double gunMissProbability() override { return 1; }
             double proProbability() override { return 0; }
             double enemyPRODercease() override { return _reb_rate; }
-            double enemyRadioDercease() override { return _reb_rate; }
+            double enemyRadioDecrease() override { return _reb_rate; }
+            
             [[nodiscard]] double getRebRate() const {return _reb_rate; };
+
+            void setRebRate(double new_rate) {
+                if (new_rate < EPSYLON || new_rate > 1)
+                    throw std::invalid_argument("Invalid REB_rate.");
+                _reb_rate = new_rate;
+            }
     };
 }
 #endif

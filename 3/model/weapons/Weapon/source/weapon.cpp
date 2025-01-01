@@ -1,9 +1,9 @@
-#include "../include/weapon.hpp"
+#include <weapon.hpp>
 #include <random>
 
 namespace Model {
     Weapon::Weapon(size_t damage, size_t distance, size_t speed, WeaponType type) {
-        if (!distance || !speed || !damage)
+        if (distance == 0 || speed == 0 || damage == 0)
             throw std::invalid_argument("Parametres must be more than 0.");
 
         _damage = damage;

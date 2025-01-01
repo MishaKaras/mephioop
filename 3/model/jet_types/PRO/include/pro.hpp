@@ -1,6 +1,6 @@
 #ifndef PRO_HPP
 #define PRO_HPP
-#include "model/Jet/include/jet.hpp"
+#include <jet.hpp>
 #include <unordered_map>
 #include <string>
 namespace Model {
@@ -10,7 +10,7 @@ namespace Model {
             std::pair<size_t, size_t> _charges; // current, max
             double _pro_probability;
         public:
-            APRO() : _charges({5, 5}), _pro_probability(0.8) {}
+            APRO() : _charges({5, 5}), _pro_probability(0.9) {}
             APRO(size_t charges, size_t max_charges, double probability) {
                 if (charges > max_charges)
                     throw std::invalid_argument("Invalid charges.");
@@ -19,8 +19,6 @@ namespace Model {
                 _charges = {charges, max_charges};
                 _pro_probability = probability;
             }
-
-            //virtual bool usePro() = 0;
     };
 
     class PRO : public Jet, public APRO {
@@ -42,7 +40,8 @@ namespace Model {
             guns_cnt, rocketlaunchers_cnt, 
             weapons, 
             coords, 
-            detection_radius), 
+            detection_radius,
+            JetType::PRO), 
             APRO(charges, max_charges, probability) {}
             
             bool usePRO() override;
@@ -51,7 +50,7 @@ namespace Model {
             double enemyMaskDecrease() override { return 1; } 
             double gunMissProbability() override { return 1; }
             double enemyPRODercease() override { return 1; }
-            JetType getType() const override { return JetType::PRO; };
+            double enemyRadioDecrease() override { return 1; }
             //void /*bool*/ takeDamage(size_t damage, WeaponType w_type) override;
             [[nodiscard]] double getProbability() const {return _pro_probability; }
             void setProProbability(const double new_prob);

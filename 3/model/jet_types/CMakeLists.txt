@@ -1,0 +1,5 @@
+add_subdirectory(Mask)
+add_subdirectory(PRO)
+add_subdirectory(RadioDetection)
+add_subdirectory(REB)
+add_subdirectory(Scout)

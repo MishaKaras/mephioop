@@ -1,5 +1,1 @@
-#include "../include/mask.hpp"
-
-namespace Model {
-
-}
+#include "mask.hpp"

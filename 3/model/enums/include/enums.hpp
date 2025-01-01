@@ -3,24 +3,9 @@
 #include <cmath>
 #include <random>
 namespace Model {
-
-    // bool /*Weapon::*/isHit(double hitChance) {
-    //     if (hitChance < 0.0 || hitChance > 1.0) {
-    //         throw std::invalid_argument("Вероятность попадания должна быть в диапазоне от 0 до 1");
-    //     }
-
-    //     // Создаем генератор случайных чисел
-    //     std::random_device rd;
-    //     std::mt19937 gen(rd()); // Генератор случайных чисел
-    //     std::uniform_int_distribution<> dis(0, 99);  // Равномерное распределение от 0 до 99
-
-    //     // Генерируем случайное число от 0 до 99 и проверяем, попадает ли оно в диапазон попадания
-    //     return dis(gen) < hitChance * 100;
-    // }
-
     #define EPSYLON 0.000000001
     enum class JetType {
-        Mask, 
+        Mask = 1, 
         PRO, 
         REB, 
         RadioDetection, 
@@ -50,6 +35,14 @@ namespace Model {
 
         double distance(const Coordinates &other_coords) const {
             return std::sqrt(std::pow(x - other_coords.x, 2) + std::pow(y - other_coords.y, 2));
+        }
+
+        bool operator==(const Coordinates other) const {
+            return x == other.x && y == other.y;
+        }
+
+        bool operator!=(const Coordinates other) const {
+            return x != other.x || y != other.y;
         }
     };
 

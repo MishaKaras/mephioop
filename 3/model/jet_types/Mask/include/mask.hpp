@@ -1,6 +1,6 @@
 #ifndef MASK_HPP
 #define MASK_HPP
-#include "../../../Jet/include/jet.hpp"
+#include "jet.hpp"
 #include "abstractmask.hpp"
 namespace Model {
     class Mask : public Jet, public AMask {
@@ -12,8 +12,7 @@ namespace Model {
                  size_t guns_cnt, size_t rocketlaunchers_cnt, \
                  std::vector<std::shared_ptr<Weapon>> weapons, \
                  Coordinates coords, \
-                 double detection_radius, \
-                 JetType type,
+                 double detection_radius,
                  double hit_chance_rate, \
                  double detection_radius_decrease_rate
             ) : 
@@ -23,7 +22,7 @@ namespace Model {
             guns_cnt, rocketlaunchers_cnt, \
             weapons, \
             coords, \
-            detection_radius, type), AMask(hit_chance_rate, detection_radius_decrease_rate) {}
+            detection_radius, JetType::Mask), AMask(hit_chance_rate, detection_radius_decrease_rate) {}
 
             double maskRate() override { return _mask_rate / _debuff; }       // Показатель маскировки
             double gunMissProbability() override { return _gun_miss_probability_rate / _debuff; }      // Коэффициент увеличения вероятности промаха из пушки
@@ -32,7 +31,7 @@ namespace Model {
             double enemyMaskDecrease() override { return 1; } 
             double proProbability() override { return 0; } 
             double enemyPRODercease() override { return 1; }
-            double enemyRadioDercease() override { return 1; }
+            double enemyRadioDecrease() override { return 1; }
     };
 }
 #endif

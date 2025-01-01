@@ -1,14 +1,13 @@
 #ifndef RLAUNCHER_HPP
 #define RLAUNCHER_HPP
-//#include "../../Weapon/include/weapon.hpp"
 #include <weapon.hpp>
 namespace Model {
-    class RocketLauncher : Weapon{
+    class RocketLauncher : public Weapon {
         private:
             std::pair<size_t, size_t> _ammo;
         public:
-            RocketLauncher() : Weapon(), _ammo({0, 0}) {}
-            RocketLauncher(size_t damage, double distance, double speed, size_t ammo) : \
+            RocketLauncher() : Weapon(), _ammo({3, 3}) { _type = WeaponType::RocketLauncher; }
+            RocketLauncher(size_t damage, size_t distance, size_t speed, size_t ammo) : \
             Weapon(damage, distance, speed, WeaponType::RocketLauncher), _ammo({ammo, ammo}) {}
             
             //void shoot(std::shared_ptr<Jet> target) override;

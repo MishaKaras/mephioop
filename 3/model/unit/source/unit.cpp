@@ -1,4 +1,4 @@
-#include "../include/unit.hpp"
+#include <unit.hpp>
 
 namespace Model {
     
@@ -14,16 +14,19 @@ namespace Model {
         }
 
         double unit_speed = getSpeed();
+        //std::cout << "Unit speed: " << unit_speed << std::endl;
 
         double dx = _target_coordinates.x - _coordinates.x;
         double dy = _target_coordinates.y - _coordinates.y;
         double distance = _target_coordinates.distance(_coordinates);
+        //std::cout << "dx: " << dx << "dy: " << dy << std::endl;
 
         double max_distance = unit_speed * delta_time;
 
         double move_ratio = std::min(1.0, max_distance / distance);
         double move_x = dx * move_ratio;
         double move_y = dy * move_ratio;
+        //std::cout << "move_x: " << move_x << "move_y: " << move_y << std::endl;
 
         _coordinates.x += move_x;
         _coordinates.y += move_y;
@@ -120,7 +123,6 @@ namespace Model {
 
     void Unit::stay() {
         _target_coordinates = _coordinates;
-        std::cout << "Keeping position." << std::endl;
     }
 
     void Unit::move(Coordinates destination) {
@@ -149,6 +151,7 @@ namespace Model {
             }
 
             if (closestTarget) {
+                //std::cout << "\nАТАКУЕМ!\n";
                 jet->shoot(closestTarget);
             }
         }

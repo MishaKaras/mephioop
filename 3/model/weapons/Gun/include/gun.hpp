@@ -7,9 +7,9 @@ namespace Model {
         private:
             double _hit_chance;
         public:
-            Gun() : Weapon(), _hit_chance(0.7) {}
+            Gun() : Weapon(), _hit_chance(0.7) { _type = WeaponType::Gun; }
             explicit Gun(double chance);
-            Gun(size_t damage, double chance, double distance, double speed);
+            Gun(size_t damage, double chance, size_t distance, size_t speed);
 
             //void shoot(std::shared_ptr<Jet> target) override;
             bool shoot(double miss_probability_rate) override;

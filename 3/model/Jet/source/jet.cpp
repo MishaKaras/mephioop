@@ -1,4 +1,4 @@
-#include "../include/jet.hpp"
+#include <jet.hpp>
 
 namespace Model {
 
@@ -86,45 +86,47 @@ namespace Model {
         _debuff = new_debuff;
     }
 
+    void Jet::setDetectionRadius(double new_radius) {
+        if (new_radius < EPSYLON)
+            throw std::invalid_argument("Invalid new radius.");
+        _detection_radius = new_radius;
+    }
+
     void Jet::takeDamage(size_t damage) {
-        _health.first = std::max((size_t)0, _health.first - damage);
-        // Что-то надо сделать, если самолет уничтожен
+        if (damage > _health.first)
+            _health.first = 0;
+        else
+            _health.first -= damage;
     }
 
 
     //bool Jet::isReachable(std::shared_ptr<Jet> source) {
     bool Jet::isReachable(Jet& source) {
-        return ( _coordinates.distance(source._coordinates) <= source._detection_radius * maskRate() / source.enemyMaskDecrease() );
+        return ( _coordinates.distance(source._coordinates) <= source._detection_radius * maskRate() / source.enemyMaskDecrease() * enemyRadioDecrease());
     
     }
 
     void Jet::shoot(std::shared_ptr<Jet> target) {
-    //bool Jet::shoot(Jet &target) {
-        if (!target->isReachable(*this))
+        if (target->isDestroyed())
             return ;
-        
+        if (!target->isReachable(*this)) {
+            //std::cout << "\nСАМОЛЕТ НЕДОСТИЖИМ!!!\n";
+            return ;
+        }
         WeaponType weapon_type = Weapon::randomWeaponType();
         for (const auto &weapon : _weapons) {
             if (weapon->getType() == weapon_type) {
                 if (_coordinates.distance(target->_coordinates) <= weapon->getDistance()) {
-                    // if ( weapon->getType() == WeaponType::RocketLauncher && !(weapon->isEmpty()) ) {
-                    //     weapon->shoot(target);
-                    //     bool missed = target->usePRO() && Weapon::isHit(target->proProbability() * enemyPRODercease());
-                    //     if (!missed)
-                    //         target->takeDamage(weapon->getDamage());
-                    // } 
-                    // else if (weapon->getType() == WeaponType::Gun)
-                    //     weapon->shoot(target);
-
-
                     double miss_probability_rate = 1;
                     switch (weapon_type)
                     {
                     case WeaponType::Gun:
+                        //std::cout << "\nСТРЕЛЬБА ИЗ ПУШКИ\n";
                         miss_probability_rate = target->gunMissProbability();
                         break;
                     
                     case WeaponType::RocketLauncher:
+                        //std::cout << "\nСТРЕЛЬБА ИЗ РАКЕТНИЦЫ\n";
                         if (!weapon->isEmpty()) {
                             if (target->usePRO()) {
                                 miss_probability_rate = target->proProbability() * enemyPRODercease();
@@ -134,9 +136,12 @@ namespace Model {
                         }
                         break;
                     }
-                    bool on_target = weapon->shoot(miss_probability_rate);
-                    if (on_target)
-                        target->takeDamage(weapon->getDamage());
+                    for (size_t i = 0; i < weapon->getFireSpeed(); ++i) {
+                        bool on_target = weapon->shoot(miss_probability_rate);
+                        if (on_target) {
+                            target->takeDamage(weapon->getDamage());
+                        }
+                    }
                 }
             }
         }
@@ -167,7 +172,7 @@ namespace Model {
     size_t Jet::attackRadius() const {
         size_t res = 0;
         for (const auto &weapon : _weapons)
-            res = std::min(res, weapon->getDistance());
+            res = std::max(res, weapon->getDistance());
         return res;
     }
 }

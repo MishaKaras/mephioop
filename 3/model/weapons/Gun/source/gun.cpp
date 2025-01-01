@@ -6,9 +6,10 @@ namespace Model {
         if (chance < 0 || chance > 1)
             throw std::invalid_argument("Invalid hit chance.");
         _hit_chance = chance;
+        _type = WeaponType::Gun;
     }
 
-    Gun::Gun(size_t damage, double chance, double distance, double speed) : Weapon(damage, distance, speed, WeaponType::Gun) {
+    Gun::Gun(size_t damage, double chance, size_t distance, size_t speed) : Weapon(damage, distance, speed, WeaponType::Gun) {
         if (chance < 0 || chance > 1)
             throw std::invalid_argument("Invalid hit chance.");
         _hit_chance = chance;

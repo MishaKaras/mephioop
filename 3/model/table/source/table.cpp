@@ -1,1 +1,1 @@
-#include "../include/table.hpp"
+#include "table.hpp"

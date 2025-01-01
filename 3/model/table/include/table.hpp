@@ -217,7 +217,7 @@ namespace Model {
                     }
                     current = current->next;
                 }
-                throw std::runtime_error("Key not found in the table.");
+                return end();
             }
             
             /// @brief Checking for the key in the table.

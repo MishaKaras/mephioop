@@ -6,7 +6,7 @@ namespace Model {
         protected:
             double _mask_decrease_rate;
         public:
-            ARadio() : _mask_decrease_rate(1) {}
+            ARadio() : _mask_decrease_rate(0.7) {}
             explicit ARadio(double mask_decrease_rate) {
                 if (mask_decrease_rate < 0 || mask_decrease_rate > 1)
                     throw std::invalid_argument("Invalid rate.");
