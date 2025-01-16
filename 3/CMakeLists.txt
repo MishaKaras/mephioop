@@ -16,3 +16,9 @@ add_executable(main dialog/main.cpp dialog/dialog.cpp)
 target_include_directories(main PUBLIC dialog)
 
 target_link_libraries(main PUBLIC model)
+
+add_executable(time dialog/main_2.cpp)
+
+target_include_directories(time PUBLIC dialog)
+
+target_link_libraries(time PUBLIC model)

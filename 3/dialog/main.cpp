@@ -26,8 +26,6 @@ int main() {
         mission.update(1);
         Dialog::moveUnits(mission, std::cin);
         Dialog::printMissionState(mission);
-        // if (i == 5)
-        //     return 0;
     }
     
     int win = winner(mission);

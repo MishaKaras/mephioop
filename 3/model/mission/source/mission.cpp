@@ -24,11 +24,6 @@ namespace Model {
         }
     }
 
-    // size_t Mission::aliveUnitsCount(Team t_number) {
-    //     auto &team = getTeam(t_number);
-
-    // }
-
     void Mission::addUnit(Team team_number, const string& unit_name, std::shared_ptr<Unit> new_unit) {
         if (new_unit == nullptr)
             throw std::invalid_argument("Invalid new unit.");
@@ -124,7 +119,7 @@ namespace Model {
         {
             auto unit = it->second;
             for (auto &jet : unit->getJetsList()) {
-                double result_debuff = 1;
+                double result_debuff = 1.0;
                 for (const auto &enemy : enemy_rebs) {
                     double distance = jet->getCoordinates().distance(enemy->getCoordinates());
                     if (distance > enemy->getDetectionRadius())
@@ -136,18 +131,64 @@ namespace Model {
         }
     }
 
+    void Mission::updateDebuffs_poly(Team team_number) {
+        auto& team = getTeam(team_number);
+        auto& enemy_rebs = (team_number == Team::First) ? _second_rebs : _first_rebs;
+
+        size_t nThreads = std::min(std::thread::hardware_concurrency(), static_cast<unsigned>(team.size()));
+        if (nThreads == 0)
+            nThreads = 1;
+        
+        std::vector<std::thread> threads;
+        std::mutex update_mtx;
+        size_t chunk_size = team.size() / nThreads;
+        size_t reminder = team.size() % nThreads;
+        auto it = team.begin();
+        for (size_t i = 0; i < nThreads; i++)
+        {
+            size_t current_chunk_size = chunk_size + (i < reminder ? 1 : 0);
+            auto chunk_begin = it;
+            for (size_t j = 0; j < current_chunk_size && it != team.end(); ++i) 
+                ++it;
+            auto chunk_end = it;
+
+            threads.emplace_back([&, chunk_begin, chunk_end]() {
+                for (auto chunk_it = chunk_begin; chunk_it != chunk_end; ++chunk_it)
+                {
+                    auto unit = chunk_it->second;
+                    for (auto &jet : unit->getJetsList()) {
+                        double result_debuff = 1.0;
+                        {
+                            std::lock_guard<std::mutex> lock(update_mtx);
+                            for (const auto &enemy : enemy_rebs) {
+                                double distance = jet->getCoordinates().distance(enemy->getCoordinates());
+                                if (distance > enemy->getDetectionRadius())
+                                    continue;
+                                result_debuff = std::min(result_debuff, enemy->getRebRate());                    
+                            }
+                        }
+
+                        jet->setDebuff(result_debuff);
+                    }
+                }
+            });
+        }
+
+        for (auto &th : threads) 
+            th.join();
+    }
+
     void Mission::removeDeadJets(Team team_number) {
         auto& team = getTeam(team_number);
-        auto& rebs = (team_number == Team::First) ? _first_rebs : _second_rebs;
+        //auto& rebs = (team_number == Team::First) ? _first_rebs : _second_rebs;
 
         // Очистка мертвых самолетов из звеньев
-        for (auto it = team.begin(); it != team.end(); ++it) {
+        for (auto it = team.begin(); it != team.end(); ) {
             auto& unit = it->second;
             auto& jets = unit->getJetsList();
 
             for (auto jetIt = jets.begin(); jetIt != jets.end(); ) {
                 if ((*jetIt)->isDestroyed()) {    // Удаляем из списка самолетов
-                    //jetIt = jets.erase(jetIt); 
                     jetIt = deleteJet(team_number, jets, jetIt);
                 }
                 else
@@ -160,21 +201,81 @@ namespace Model {
             else
                 ++it;
         }
+    }
 
-        // Очистка мертвых самолетов класса РЭБ
-        // for (auto rebIt = rebs.begin(); rebIt != rebs.end(); ) {
-        //     if ((*rebIt)->isDestroyed()) {
-        //         rebIt = rebs.erase(rebIt); // Удаляем мертвые самолеты РЭБ
-        //     } else {
-        //         ++rebIt;
-        //     }
-        // }
+    void Mission::removeDeadJets_poly(Team team_number) {
+        auto& team = getTeam(team_number);
+        auto& rebs = (team_number == Team::First) ? _first_rebs : _second_rebs;
+
+        size_t nThreads = std::min(std::thread::hardware_concurrency(), static_cast<unsigned>(team.size()));
+        if (nThreads == 0)
+            nThreads = 1;
+        
+        std::vector<std::thread> threads;
+        std::mutex team_mtx;
+        std::mutex rebs_mtx;
+        size_t chunk_size = team.size() / nThreads;
+        size_t reminder = team.size() % nThreads;
+        auto it = team.begin();
+
+        for (size_t i = 0; i < nThreads; i++)
+        {
+            auto chunk_start = it;
+            size_t current_chunk_size = chunk_size + (i < reminder ? 1 : 0);
+            for (size_t j = 0; j < current_chunk_size && it != team.end(); ++j)
+                ++it;
+            auto chunk_end = it;
+
+            threads.emplace_back([&, chunk_start, chunk_end]() {
+                for (auto chunk_it = chunk_start; chunk_it != chunk_end; ) {
+                    auto& unit = chunk_it->second;
+                    auto& jets = unit->getJetsList();
+
+                    for (auto jetIt = jets.begin(); jetIt != jets.end(); ) {
+                        if ((*jetIt)->isDestroyed()) {
+                            // Удаляем из списка REB
+                            if ((*jetIt)->getType() == JetType::REB) {
+                                std::lock_guard<std::mutex> lock(rebs_mtx);
+                                auto reb_it = std::find(rebs.begin(), rebs.end(), std::dynamic_pointer_cast<REB>(*jetIt));
+                                if (reb_it != rebs.end())
+                                    rebs.erase(reb_it);
+                            }
+
+                            //Удаляем из звена
+                            jetIt = jets.erase(jetIt);
+                        }
+                        else
+                            jetIt++;
+                    }
+                    
+                    {
+                        //Удаляем пустое звено
+                        std::lock_guard<std::mutex> lock(team_mtx);
+                        if (jets.empty()) {
+                            chunk_it = team.erase(chunk_it);
+                        }
+                        else
+                            chunk_it++;
+                    }
+
+                    // if (jets.empty()) {
+                    //     std::lock_guard<std::mutex> lock(team_mtx);
+                    //     chunk_it = team.erase(chunk_it);
+                    // }
+                    // else
+                    //     chunk_it++;
+                }
+            });
+        }
+        
+        for (auto &th : threads) 
+            th.join();
     }
 
 
-    void Mission::setTargets(Team team_number) {    // мб распараллелить
-        auto team = getTeam(team_number);
-        auto enemyTeam = getTeam((team_number == Team::First) ? Team::Second : Team::First);
+    void Mission::setTargets(Team team_number) {
+        auto& team = getTeam(team_number);
+        auto& enemyTeam = getTeam((team_number == Team::First) ? Team::Second : Team::First);
         for (auto unitIt = team.begin(); unitIt != team.end(); ++unitIt) {
             auto unit = unitIt->second;
             auto current_target = unit->getEnemyTarget();
@@ -203,11 +304,109 @@ namespace Model {
         }
     }
 
-    void Mission::update(double delta_time) {
-        // Удаляем мертвые самолеты и звенья
-        // removeDeadJets(Team::First);
-        // removeDeadJets(Team::Second);
+    void Mission::setTargets_poly(Team team_number) {
+        auto& team = getTeam(team_number);
+        auto& enemyTeam = getTeam((team_number == Team::First) ? Team::Second : Team::First);
 
+        size_t nThreads = std::min(std::thread::hardware_concurrency(), static_cast<unsigned>(team.size()));
+        if (nThreads == 0)
+            nThreads = 1;
+        
+        size_t chunk_size = team.size() / nThreads;
+        size_t reminder = team.size() % nThreads;
+        std::vector<std::thread> threads;
+        std::mutex enemy_mutex;
+
+        auto it = team.begin();
+        for (size_t i = 0; i < nThreads; i++)
+        {
+            auto chunk_start = it;
+            size_t current_chunk_size = chunk_size + (i < reminder ? 1 : 0);
+            for(size_t j = 0; j < current_chunk_size && it != team.end(); ++j)
+                it++;
+            auto chunk_end = it;
+
+            threads.emplace_back([&, chunk_start, chunk_end]() {
+                for (auto unitIt = chunk_start; unitIt != chunk_end; ++unitIt) {
+                    auto unit = unitIt->second;
+                    auto current_target = unit->getEnemyTarget();
+                    if (current_target && !current_target->isDestroyed())
+                        continue;
+                    
+                    std::shared_ptr<Unit> new_target = nullptr;
+                    double minDist = std::numeric_limits<double>::max();
+
+                    {
+                        std::lock_guard<std::mutex> lock(enemy_mutex);
+                        for (auto enemyUnitIt = enemyTeam.begin(); enemyUnitIt != enemyTeam.end(); ++enemyUnitIt) {
+                            auto enemy_unit = enemyUnitIt->second;
+                            double distance = unit->getCoordinates().distance(enemy_unit->getCoordinates());
+                            if (distance - unit->getDetectionRadius() < EPSYLON && 
+                                distance - minDist < EPSYLON) {
+                                minDist = distance;
+                                new_target = enemy_unit;
+                            }
+                        }
+                    }
+
+                    unit->setEnemyTarget(new_target);
+                    if (team_number == Team::First && new_target != nullptr) {
+                        Coordinates new_target_coordinates = new_target->getCoordinates();
+                        unit->move(new_target_coordinates);
+                    }
+                    else
+                        unit->stay();
+                }
+            });
+        }
+        
+        for (auto& thread : threads)
+            thread.join();
+    }
+
+
+    void Mission::updateUnits_poly(Team team_number, double delta_time) {
+        auto &team = getTeam(team_number);
+        size_t nThreads = std::min(std::thread::hardware_concurrency(), static_cast<unsigned>(team.size()));
+        if (nThreads == 0)
+            nThreads = 1;
+        size_t chunk_size = team.size() / nThreads;
+        size_t reminder = team.size() % nThreads;
+        std::vector<std::thread> threads;
+        std::mutex mtx;
+
+        auto it = team.begin();
+        for (size_t i = 0; i < nThreads; ++i) {
+            auto chunk_start = it;
+            size_t current_chunk_size = chunk_size + (i < reminder ? 1 : 0);
+            for (size_t j = 0; j < current_chunk_size && it != team.end(); ++j)
+                it++;
+            auto chunk_end = it;
+
+            threads.emplace_back([&, chunk_start, chunk_end]() {
+                for (auto chunk_it = chunk_start; chunk_it != chunk_end; ++chunk_it) {
+                    std::lock_guard<std::mutex> lock(mtx);
+                    auto& unit = chunk_it->second;
+                    unit->update(delta_time);
+                }
+            });
+        }
+
+        for (auto &th : threads)
+            th.join();
+    }
+
+
+    void Mission::updateUnits(Team team_number, double delta_time) {
+        auto &team = getTeam(team_number);
+        for (auto it = team.begin(); it != team.end(); ++it) {
+            auto &unit = it->second;
+            unit->update(delta_time);
+        }
+    }
+
+
+    void Mission::update(double delta_time) {
         // Обновляем дебаффы от РЭБ
         updateDebuffs(Team::First);
         updateDebuffs(Team::Second);
@@ -217,17 +416,73 @@ namespace Model {
         setTargets(Team::Second);
         
         // Обновляем состояния звеньев
-        for (auto it = _first_team.begin(); it != _first_team.end(); ++it) {
-            auto &unit = it->second;
-            unit->update(delta_time);
-        }
-        for (auto it = _second_team.begin(); it != _second_team.end(); ++it) {
-            auto &unit = it->second;
-            unit->update(delta_time);
-        }
+        updateUnits(Team::First, delta_time);
+        updateUnits(Team::Second, delta_time);
 
         // Удаляем мертвые самолеты и звенья
         removeDeadJets(Team::First);
         removeDeadJets(Team::Second);
+    }
+
+    // Первый вариант реализации многопоточки (внутри каждого отдельного метода обработки)
+    void Mission::update_poly(double delta_time) {
+        // Обновляем дебаффы от РЭБ
+        updateDebuffs_poly(Team::First);
+        updateDebuffs_poly(Team::Second);
+
+        // Устанавливаем новые цели для атаки
+        setTargets_poly(Team::First);
+        setTargets_poly(Team::Second);
+        
+        // Обновляем состояния звеньев
+        updateUnits_poly(Team::First, delta_time);
+        updateUnits_poly(Team::Second, delta_time);
+
+        // Удаляем мертвые самолеты и звенья
+        // removeDeadJets(Team::First);
+        // removeDeadJets(Team::Second);
+
+        auto future_removeDeads_1 = std::async(std::launch::async, [&]() { removeDeadJets(Team::First); });
+        auto future_removeDeads_2 = std::async(std::launch::async, [&]() { removeDeadJets(Team::Second); });
+
+        future_removeDeads_1.get();
+        future_removeDeads_2.get();
+    }
+
+    // Второй вариант реализации многопоточки (в самом update)
+    void Mission::update_poly_2(double delta_time) {
+        auto future_updateDebuffs_1 = std::async(std::launch::async, [&]() { updateDebuffs(Team::First); });
+        auto future_updateDebuffs_2 = std::async(std::launch::async, [&]() { updateDebuffs(Team::Second); });
+
+        future_updateDebuffs_1.get();
+        future_updateDebuffs_2.get();
+        
+        auto future_setTagets_1 = std::async(std::launch::async, [&]() { setTargets(Team::First); });
+        auto future_setTagets_2 = std::async(std::launch::async, [&]() { setTargets(Team::Second); });
+
+        future_setTagets_1.get();
+        future_setTagets_2.get();
+
+        auto future_updateUnits_1 = std::async(std::launch::async, [&]() {
+            for (auto it = _first_team.begin(); it != _first_team.end(); ++it) {
+                auto &unit = it->second;
+                unit->update(delta_time);
+            }
+        });
+        auto future_updateUnits_2 = std::async(std::launch::async, [&]() {
+            for (auto it = _second_team.begin(); it != _second_team.end(); ++it) {
+                auto &unit = it->second;
+                unit->update(delta_time);
+            }
+        });
+
+        future_updateUnits_1.get();
+        future_updateUnits_2.get();
+
+        auto future_removeDeads_1 = std::async(std::launch::async, [&]() { removeDeadJets(Team::First); });
+        auto future_removeDeads_2 = std::async(std::launch::async, [&]() { removeDeadJets(Team::Second); });
+
+        future_removeDeads_1.get();
+        future_removeDeads_2.get();
     }
 }
